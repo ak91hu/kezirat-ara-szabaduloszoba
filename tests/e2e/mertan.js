@@ -90,7 +90,7 @@ export function takart(s, D, tav = 1.1) {
 // A fülke fala a zsanérnál mindig érinti a saját ajtaját, ezért az nem számít.
 export function ajtoiv(ajtok, D, szel = 1.75) {
   const ki = []; for (const d of ajtok) { const m = []; d.z.traverse(o => { if (o.isMesh) m.push(o); }); const r0 = d.z.rotation.y, t = new Set(); const kozeli = Object.values(D).flat().filter(q => q.b.min.y < d.y + d.h && q.b.max.y > d.y + 0.03 && q.fajta !== 'hej' && Math.hypot(Math.max(q.b.min.x - d.z.position.x, 0, d.z.position.x - q.b.max.x), Math.max(q.b.min.z - d.z.position.z, 0, d.z.position.z - q.b.max.z)) < d.w);
-    for (let k = 1; k <= 14; k++) { d.z.rotation.y = -d.ir * (d.vz ? 1 : -1) * k / 14 * (d.szog || szel); d.z.updateMatrixWorld(true); for (const q of kozeli) { if (t.has(q) || q.t && q.t.id === d.id || d.fal && /muanyag|lakk/.test(q.nev)) continue; const inv = q.bvh; for (const o of m) { if (o.geometry.parameters?.width < 0.03) continue; if (inv.intersectsGeometry(o.geometry, o.matrixWorld)) { t.add(q); ki.push(`${d.id} (${Math.round(k / 14 * (d.szog || szel) * 57.3)}°): ${hol(q)}`); break; } } } }
+    for (let k = 1; k <= 14; k++) { d.z.rotation.y = -d.ir * (d.vz ? 1 : -1) * k / 14 * (d.szog || szel); d.z.updateMatrixWorld(true); for (const q of kozeli) { if (t.has(q) || q.t && q.t.id === d.id || d.fal && /muanyag|lakk|zoldfem/.test(q.nev)) continue; const inv = q.bvh; for (const o of m) { if (o.geometry.parameters?.width < 0.03) continue; if (inv.intersectsGeometry(o.geometry, o.matrixWorld)) { t.add(q); ki.push(`${d.id} (${Math.round(k / 14 * (d.szog || szel) * 57.3)}°): ${hol(q)}`); break; } } } }
     d.z.rotation.y = r0; d.z.updateMatrixWorld(true); }
   return ki;
 }

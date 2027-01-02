@@ -23,7 +23,7 @@ export function megszolal(n) { if (!n.h.rajta || beszedben() || J.mod !== 'jatek
 export const lep = (n, l) => { n.lepes = l; n.mi = 0; };
 export const karok = n => n.karok ||= ['Left', 'Right'].map(k => ['Arm', 'ForeArm', 'Hand'].map(x => n.o.getObjectByName(k + x)));
 // A törzs előredőlése a derékból; utána a karok célja már a dőlt vállhoz igazodik.
-export function dol(n, fok) { const g = n.csontok[0][0]; T.set(Math.cos(n.ir), 0, -Math.sin(n.ir)); g.parent.getWorldQuaternion(q1); q3.copy(q1).invert(); q2.setFromAxisAngle(T, fok); g.quaternion.premultiply(q3.multiply(q2).multiply(q1)); n.g.updateMatrixWorld(true); }
+export function dol(n, fok, g = n.csontok[0][0]) { T.set(Math.cos(n.ir), 0, -Math.sin(n.ir)); g.parent.getWorldQuaternion(q1); q3.copy(q1).invert(); q2.setFromAxisAngle(T, fok); g.quaternion.premultiply(q3.multiply(q2).multiply(q1)); n.g.updateMatrixWorld(true); }
 const ujjak = (n, k, f) => { const l = (n.ujjak ||= {})[k] ||= ['Index', 'Middle', 'Ring', 'Pinky'].flatMap(u => [1, 2, 3].map(i => n.o.getObjectByName(k + 'Hand' + u + i))).filter(Boolean); for (const u of l) u.rotateX(f); };
 const helyi = (n, x, y, z) => n.g.localToWorld(c.set(x, y, z)), feleje = (n, p) => Math.atan2(p.x - n.x, p.z - n.z);
 

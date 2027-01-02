@@ -7,7 +7,7 @@ import { TOBBI, ajtaja, dol, felejtTobbi, fordul, karok, lep, megszolal, megy, s
 const V = THREE.Vector3, PI = Math.PI, MOZDUL = { nyul: 0.75, huz: 1.05, enged: 1.5, vege: 2.3 };
 // csap: melyik mosdókagylóhoz megy; ut: a fülke előtti pont és a kerülők; kesik: ennyivel a másik után kezd (mp)
 export const UTAK = {
-  petra: { csap: 0, ut: [[-11.02, 3.6]] }, bela: { csap: 0, ut: [[-12.98, 2.43]] }, dezi: { csap: 0, ut: [[-3.72, -5.98], [-3.4, -5.22], [-2.6, -5.02]] }, sanyi: { csap: 0, ut: [[-1.24, -9.56], [-1.0, -8.5], [-0.95, -7.6]], kesik: 3.2 },
+  petra: { csap: 0, ut: [[-11.02, 3.6]] }, bela: { csap: 0, ut: [[-12.98, 2.43]] }, dezi: { csap: 0, ut: [[-3.72, -5.98], [-3.4, -5.22], [-2.85, -4.95]] }, sanyi: { csap: 0, ut: [[-1.24, -9.56], [-1.0, -8.5], [-0.95, -7.6]], kesik: 3.2 },
   ede: { csap: 1, ut: [[10.5, 1.66]] }, tarik: { csap: 1, ut: [[16.12, 3.14]] }, samuel: { csap: 2, ut: [[-0.6, -5.4]] }
 };
 // A fülke, amelyikben áll: a vécé, a lánc és az ajtó a helyiség berendezéséből adódik.
@@ -24,9 +24,9 @@ function mosakszik(n, dt, p, kozel, fele) {
 }
 // Indul, ha nyílik az ajtó: megvárja, míg a játékos belép, de legfeljebb egy másodpercig.
 function indul(n, dt) { if (n.lepes === 'var') { if (ajtaja(n.s.id).nyit > 0.3 || J.sz === n.s) lep(n, 'keszul'); return true; } if (n.lepes === 'keszul') { const k = UTAK[n.h.id].kesik || 0; if (n.mi > (J.sz === n.s ? 0.3 : 1) + k) lep(n, 'huz'); return true; } return false; }
-// Akinek a karja innen nem ér el a láncig, jobban odahajol.
+// Akinek a karja innen nem ér el a láncig, derékból odahajol. A derék állását a következő képkockán visszaadja, ha a mozdulat nem írta felül.
 const v1 = new V(), v2 = new V(), v3 = new V();
-function nyujt(n, cel) { const [a, b, k] = karok(n)[1]; for (let i = 0; i < 6; i++) { a.getWorldPosition(v1); b.getWorldPosition(v2); k.getWorldPosition(v3); if (v1.distanceTo(cel) < (v1.distanceTo(v2) + v2.distanceTo(v3)) * 0.97) return; dol(n, 0.06 * n.huzW); } }
+function nyujt(n, cel) { const [a, b, k] = karok(n)[1], g = n.derek ||= n.o.getObjectByName('Spine'); if (n.derekUj?.equals(g.quaternion)) g.quaternion.copy(n.derekAlap); n.derekAlap = g.quaternion.clone(); n.g.updateMatrixWorld(true); for (let i = 0; i < 12; i++) { a.getWorldPosition(v1); b.getWorldPosition(v2); k.getWorldPosition(v3); if (v1.distanceTo(cel) < (v1.distanceTo(v2) + v2.distanceTo(v3)) * 0.97) break; dol(n, 0.05 * n.huzW, g); } n.derekUj = g.quaternion.clone(); }
 const JEL = {
   ...TOBBI,
   futty: [(n, dt, p, kozel) => ({ ir: n.beszel || kozel ? Math.atan2(p.x - n.x, p.z - n.z) : n.h.ir, jar: 0 })],
