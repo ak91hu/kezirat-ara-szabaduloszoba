@@ -1,5 +1,5 @@
 .adatok/
-private/
+/private/
 .env*
 node_modules/
 dist/
