@@ -52,7 +52,7 @@ export function wc(s, x, z, ry, fedel, regi) {
   });
   s.utkozo(x + Math.sin(ry) * 0.33, z + Math.cos(ry) * 0.33, Math.abs(Math.sin(ry)) > 0.5 ? 0.66 : 0.38, Math.abs(Math.sin(ry)) > 0.5 ? 0.38 : 0.66, 0, 0.82);
   const l = regi && lanc(s, g);
-  const id = 'wc:' + sor++; let meg = 0; kezel(id, () => { const n = performance.now(); if (n - meg < 5000) return; meg = n; if (l) animal(650, t => { l.position.y = l.userData.y - 0.07 * Math.sin(PI * t); }); zaj('oblit', hely(g)); }); return targy(s, g, id, 'WC-öblítő', 'hasznal', { tav: 1.6 });
+  const id = 'wc:' + sor++; let meg = 0; kezel(id, () => { const n = performance.now(); if (n - meg < 5000) return; meg = n; if (l) animal(650, t => { l.position.y = l.userData.y - 0.07 * Math.sin(PI * t); }); zaj('oblit', hely(g)); }); (s.r.wck ||= []).push({ x, z, ry, lanc: l || null }); return targy(s, g, id, 'WC-öblítő', 'hasznal', { tav: 1.6 });
 }
 // Húzólánc porcelán fogantyúval; a helyiség r.lancok listájában fülkék szerint sorban.
 function lanc(s, g) {
@@ -90,7 +90,7 @@ export function vizeldefal(s, x, z, ry, h) {
   VIZ ||= feliratTex(512, 512, (q, W, H) => { for (let i = 0; i < 130; i++) { const X = Math.sin(i * 91.7) * 0.5 + 0.5, y = (Math.sin(i * 47.3) * 0.5 + 0.5) * H; q.fillStyle = `rgba(235,244,248,${0.08 + (i % 5) * 0.05})`; q.fillRect(X * W, y, 2 + i % 4, 60 + i % 7 * 30); q.fillRect(X * W, y - H, 2 + i % 4, 60 + i % 7 * 30); } });
   const vt = VIZ.clone(); vt.wrapS = vt.wrapT = THREE.RepeatWrapping; vt.repeat.set(h, 1); const viz = s.test(new THREE.MeshStandardMaterial({ map: vt, transparent: true, roughness: 0.06, depthWrite: false }), new THREE.PlaneGeometry(h - 0.06, 1.14), 0, 0.75, 0.056, { szulo: g, uv: 1 }); viz.castShadow = false; viz.visible = false;
   s.utkozo(x + Math.sin(ry) * 0.215, z + Math.cos(ry) * 0.215, Math.abs(Math.cos(ry)) > 0.5 ? h : 0.43, Math.abs(Math.cos(ry)) > 0.5 ? 0.43 : h, 0, 1.45);
-  kezel(id, async () => { if (viz.visible) return; viz.visible = true; zaj('oblit', hely(g), 0.7); await animal(4200, t => { vt.offset.y = t * 5; viz.material.opacity = Math.min(1, t * 8, (1 - t) * 3); }); viz.visible = false; }); return targy(s, g, id, 'Vizeldefal, húzós öblítővel', 'hasznal', { tav: 1.8 });
+  kezel(id, s.r.vizelde = async () => { if (viz.visible) return; viz.visible = true; zaj('oblit', hely(g), 0.7); await animal(4200, t => { vt.offset.y = t * 5; viz.material.opacity = Math.min(1, t * 8, (1 - t) * 3); }); viz.visible = false; }); return targy(s, g, id, 'Vizeldefal, húzós öblítővel', 'hasznal', { tav: 1.8 });
 }
 // Zárt fedelű egészségügyi szemetes a fülkében
 export function tisztasagiVodor(s, x, z, ry) { const g = s.csop(x, 0, z, { ry }), F = szines(M.muanyag, 0xe4e2da), S = szines(M.muanyag, 0x7f93a0); epitve(s, g, 'vodor', t => { t(F, loft([[0, 0.062, -0.1, 0.1, 6], [0.01, 0.068, -0.106, 0.106, 6], [0.42, 0.078, -0.118, 0.118, 6]])); t(S, loft([[0.42, 0.08, -0.12, 0.12, 6], [0.45, 0.081, -0.121, 0.121, 6], [0.475, 0.07, -0.11, 0.11, 6], [0.482, 0.004, -0.004, 0.004, 2]])); t(S, dobozGeo(0.05, 0.012, 0.05, 0.004), 0, 0.02, 0.118); }); nez(s, g, 'Egészségügyi szemetes', 'Pedálos, zárt fedelű. Ma ürítették: friss zsák van benne.'); return g; }
@@ -117,7 +117,7 @@ export function mosdo(s, x, z, ry) {
   t(nemes(), new THREE.CylinderGeometry(0.02, 0.024, 0.11, 20), 0, 0.9, 0.07); t(nemes(), new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.94, 0.07], [0, 0.975, 0.1], [0, 0.975, 0.17], [0, 0.945, 0.2]].map(a => new THREE.Vector3(...a))), 20, 0.011, 12), 0, 0, 0); t(nemes(), dobozGeo(0.016, 0.01, 0.075, 0.004), 0, 0.962, 0.055, { rx: 0.35 }); t(nemes(), new THREE.CylinderGeometry(0.02, 0.02, 0.004, 22), 0, 0.7245, kz);
   const viz = t(new THREE.MeshStandardMaterial({ color: 0xcfe2ea, roughness: 0.05, transparent: true, opacity: 0.55 }), new THREE.CylinderGeometry(0.006, 0.008, 0.21, 12), 0, 0.835, 0.203); viz.visible = false;
   s.utkozo(x + Math.sin(ry) * 0.23, z + Math.cos(ry) * 0.23, 0.46, 0.46, 0, 0.86);
-  const id = 'csap:' + sor++; kezel(id, async () => { if (viz.visible) return; viz.visible = true; zaj('vizcsap', hely(g)); await animal(2600, () => {}); viz.visible = false; }); return targy(s, g, id, 'Mosdókagyló', 'hasznal', { tav: 1.7 });
+  const id = 'csap:' + sor++, folyat = async () => { if (viz.visible) return; viz.visible = true; zaj('vizcsap', hely(g)); await animal(2600, () => {}); viz.visible = false; }; kezel(id, folyat); (s.r.csapok ||= []).push({ x, z, ry, nyit: folyat }); return targy(s, g, id, 'Mosdókagyló', 'hasznal', { tav: 1.7 });
 }
 export function szarito(s, x, y, z, ry) { const g = s.csop(x, y, z, { ry }), t = T3(s, g); t(alu(), dobozGeo(0.26, 0.32, 0.15, 0.03), 0, 0, 0.077); t(sotet(), dobozGeo(0.17, 0.02, 0.05, 0.004), 0, -0.156, 0.09); t(uveglap(), dobozGeo(0.06, 0.02, 0.004, 0.002), 0, 0.09, 0.153); let meg = 0; const id = 'szarito:' + sor++; kezel(id, () => { const n = performance.now(); if (n - meg < 3800) return; meg = n; zaj('kezszarito', hely(g)); }); return targy(s, g, id, 'Kézszárító', 'hasznal'); }
 export const szappan = (s, x, y, z, ry) => { const t = T3(s, s.csop(x, y, z, { ry })); t(szines(M.muanyag, 0xe8e6df), dobozGeo(0.1, 0.2, 0.09, 0.02), 0, 0, 0.047); t(sotet(), dobozGeo(0.05, 0.03, 0.03, 0.006), 0, -0.095, 0.078); };

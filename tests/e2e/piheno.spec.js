@@ -14,7 +14,8 @@ for (const [sz, x, z, id] of [['teakonyha', -7.0, -1.7, 'huto'], ['teakonyha', -
   test(`${sz}: ${id} elérhető a célkereszttel`, async () => { expect(await celoz(sz, x, z, id)).toBe(id); });
 test('a hűtő ajtaja kinyílik, belül fény gyullad, aztán becsukódik', async () => {
   const all = () => p.evaluate(() => { const j = window.__jatek, t = j.targyak.find(t => t.id === 'huto'); return +(t.o).rotation.y.toFixed(2); });
-  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); expect(await all()).toBe(0); await p.keyboard.press('KeyE'); await expect.poll(all, { timeout: 8000 }).toBe(-1.75);
+  await p.evaluate(() => { const j = window.__jatek, h = j.epulet().sz.teakonyha.r.huto; for (const n of j.szereplok) if (n.s.id === 'teakonyha') { n.lepes = 'kesz'; n.mi = 0; n.nyitotta = n.csapta = 1; n.g.visible = false; n.x = -12; } if (h.ny()) h.allit(0, 10); }); await expect.poll(async () => Math.abs(await all()), { timeout: 4000 }).toBe(0);
+  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(all, { timeout: 8000 }).toBe(-1.75);
   expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(async () => Math.abs(await all()), { timeout: 8000 }).toBe(0);
 });
 test('a kávéfőző lefőzi a kávét, a sakktábla szól', async () => {

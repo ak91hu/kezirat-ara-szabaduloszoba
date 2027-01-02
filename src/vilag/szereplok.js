@@ -38,6 +38,7 @@ export function haziak(e) {
   }
   // Akinek állandó széke van, azon ül, és más nem ülhet oda.
   for (const n of szereplok.filter(n => n.h.ulo)) { const k = szekek.filter(k => k.s === n.s).sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z))[0]; k.ul = n; n.szek = k; n.ul = n.ulve = 1; n.ir = szekIr(k); [n.x, n.z] = elott(k, 0.02); n.g.position.set(n.x, n.y, n.z); }
+  for (const n of szereplok.filter(n => n.h.jelenet === 'jatszik')) { const k = szekek.filter(k => k.s === n.s).sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z))[0]; k.ul = n; n.szek = k; n.ul = n.ulve = 1; }
   jarok = szereplok.filter(n => n.h.jaro); kezdohelyek(jarok); J.orak.push(dt => vandorol(jarok, dt));
   // A modellek a háttérben, egymás után érkeznek; amíg nincsenek itt, senki nem áll láthatatlanul az útban.
   for (const n of szereplok) { n.g.visible = false; n.r = -1; n.vart = 0; }
@@ -84,7 +85,7 @@ export function lep(dt) {
     else if (n.beszel < 1) valt(n, alla[n.tart], 0.9);
     else if (n.l[n.most]) { if (n.most === 'jar') valt(n, alla[n.tart], 0.5); if (n.ido > n.gk) { n.gi = (n.gi ?? i) + 1; const g = n.M.besz[n.gi % n.M.besz.length]; valt(n, g, 0.55); n.gv = n.ido + n.a[g].getClip().duration / 0.9 - 0.5; } }
     else if (n.ido > n.gv) { valt(n, alla[n.tart], 0.7); n.gk = n.ido + n.M.sz2 * (0.7 + 0.6 * Math.random()); }
-    n.g.position.set(n.x, n.y, n.z); n.g.rotation.y = n.ir; sulyoz(n, dt); n.mix.update(dt); neszel(n, jar || lepked, lepked); if (n.h.jaro || n.h.ulo) ultet(n); if (n.h.lepcso) lepcsolab(n); kezei(n, dt, !jar && !lepked && n.beszel < 1 && !(n.ul > 0));
+    n.g.position.set(n.x, n.y, n.z); n.g.rotation.y = n.ir; sulyoz(n, dt); n.mix.update(dt); neszel(n, jar || lepked, lepked); if (n.h.jaro || n.h.ulo || n.h.jelenet === 'jatszik') ultet(n); if (n.h.lepcso) lepcsolab(n); kezei(n, dt, !jar && !lepked && n.beszel < 1 && !(n.ul > 0));
     // tekintet: a játékost követi, egyébként elkalandozik; a mozdulat a mellkasból indul, és a fejben fejeződik be
     if (n.ido > n.nezes) { n.nezes = n.ido + 1.6 + (i * 7 + Math.floor(n.ido)) % 4; n.kalF = zaj(n.ido * 3, i) * 0.55; n.kalB = zaj(n.ido * 2, i + 4) * 0.16; }
     const tavF = Math.max(0.6, t), cel = kozel_ ? kozt(fordul(Math.atan2(dx, dz) - n.ir), -0.7, 0.7) : jar ? n.kalF * 0.4 : n.kalF, bic = kozel_ ? kozt(Math.atan2(n.y + n.h.cm / 100 - 0.12 - (n.ulM || 0) - p.y - jatekosHely().szem, tavF), -0.35, 0.35) : n.kalB; n.fej += (cel + zaj(n.ido, i) * 0.035 - n.fej) * Math.min(1, dt * 4.5); n.bic += (bic + (n.futtyol ? Math.sin(n.ido * 7.1) * 0.05 : 0) + zaj(n.ido * 1.2, i + 9) * 0.03 + n.szaj * 0.05 - n.bic) * Math.min(1, dt * 4.5);
@@ -97,7 +98,7 @@ export function lep(dt) {
   }
 }
 // A léptek akkor szólnak, amikor a sarok leér: ciklusonként kétszer, a bal láb előrelépésétől számolva. Állás közben néha megzizzen a ruha, ritkán valaki megköszörüli a torkát.
-const FERFI = /^(portas|tibor|futo|hangmester|kristof|zoltan|andras|adam)$/;
+const FERFI = /^(portas|tibor|futo|hangmester|kristof|zoltan|andras|adam|bela|sanyi|samuel|ede|tarik|somi|hari|arjun)$/;
 function neszel(n, megy, helyben) {
   const h = [n.x, n.y + 0.1, n.z]; if (megy && n.l.jar) { const f = Math.floor((n.l.jar.time / n.l.jar.getClip().duration - n.faz + 2) * 2) % 2; if (n.labF !== undefined && f !== n.labF) hangja(lepesHang(n.s.id), h, helyben ? 0.5 : 1.1, { ref: 2.2 }); n.labF = f; } else n.labF = undefined;
   if (n.ido > (n.neszT ||= n.ido + 4 + Math.random() * 12)) { n.neszT = n.ido + 9 + Math.random() * 16; h[1] = n.y + 1.3; if (!n.beszel && !beszedben()) { if (Math.random() < 0.16) hangja(FERFI.test(n.h.id) ? 'torokkosz' : 'torokkosz_no', h, 1.2); else hangja('ruha', h, 1.1); } }
@@ -106,7 +107,7 @@ function neszel(n, megy, helyben) {
 // Beszélgetés: a játékos odahajol, a kérdései gombok. Amit megtud, a dossziéba kerül.
 export async function mond(n, sz, mozdulat = n.M.besz[0]) { const en = n.beszel = Math.floor(n.beszel || 0) + 1; valt(n, mozdulat, 0.5); n.gv = n.ido + (n.a?.[mozdulat]?.getClip().duration || 2) / 0.9 - 0.5; await beszed('szereplo', `${n.h.szerep}: ${sz}`); if (n.beszel === en) n.beszel = 0.5; }
 export function kerdesek(n) {
-  const h = n.h, p = aktualis(J.sz?.id), itt = () => beszelgetek() === n; if (h.jelenet) return [{ nev: 'Megkérdezem, ki ő', fn: () => { jel('ismeri:' + h.id); mond(n, h.rolam, 'bolint'); } }]; return [
+  const h = n.h, p = aktualis(J.sz?.id), itt = () => beszelgetek() === n; if (!h.temak) return [{ nev: 'Megkérdezem, ki ő', fn: () => { jel('ismeri:' + h.id); mond(n, h.rolam, 'bolint'); } }]; return [
     ...(h.eligazitas || []).map(([nev, v]) => ({ nev, fn: () => mond(n, v, 'legy') })),
     { nev: 'Megkérdezem, ki ő', fn: () => { jel('ismeri:' + h.id); mond(n, h.rolam, 'bolint'); } },
     { nev: 'Megkérdezem a péntekről', fn: () => { const uj = !van('tanu:' + h.id); jel('tanu:' + h.id); mond(n, h.pentek, 'beszel').then(() => { if (uj && van('tanu:' + h.id) && itt()) szol('Leírtam, amit mondott. A dossziéban van.'); }); } },

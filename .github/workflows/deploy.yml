@@ -32,6 +32,14 @@ jobs:
         run: bash tools/private/unpack.sh private szereplok alakok hang targyak
       - run: npm run build
       - run: npm run check:assets
+      - name: Uzemeltetoi jelszo az ADMIN_LOGIN titokbol
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_LOGIN: ${{ secrets.ADMIN_LOGIN || vars.ADMIN_LOGIN }}
+        run: |
+          [ -n "$ADMIN_LOGIN" ] || { echo "::error::Hianyzik az ADMIN_LOGIN titok, az uzemeltetoi oldal jelszava nem allithato be."; exit 1; }
+          printf '%s' "$ADMIN_LOGIN" | timeout 120 npx --yes wrangler@4 pages secret put UZEMELTETO_KULCS --project-name=kezirat-ara
       - name: Telepites a Cloudflare Pagesre
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

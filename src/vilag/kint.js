@@ -2,29 +2,18 @@
 import * as THREE from 'three';
 import { kepTextura, modell } from './anyagok.js';
 import { parkolok } from './autok.js';
-const PI = Math.PI, HAZ_Z = 19.5, HAZ_SZ = 39.1, HAZ_KOZ = 2, FOLD = 0.124; // a kép aljának ennyi része már kövezet: a lap ott ér véget, ahol a fal
-const lampak = [[13.68, 18.55, 0], [-10.2, 18.55, 0], [-1.05, 8.55, 1], [15.5, 8.55, 1]].map(([x, z, sajat]) => ({ x, z, sajat })); // a két távoli a képen áll, a két közeli valódi oszlop
-let kesz;
+import { UDVAR, UTCA, csobbanas, eso, hazsor, nedves, uvegviz } from './idojaras.js';
+const PI = Math.PI, HAZ_Z = UTCA.z, HAZ_SZ = UTCA.sz, HAZ_KOZ = UTCA.koz, FOLD = UTCA.also; // a kép aljának ennyi része már kövezet: a lap ott ér véget, ahol a fal
+const utcai = [[13.68, 18.55, 0], [-10.2, 18.55, 0], [-1.05, 8.55, 1], [15.5, 8.55, 1]].map(([x, z, sajat]) => ({ x, z, y: 3.75, ero: 7, sajat })); // a két távoli a képen áll, a két közeli valódi oszlop
+const udvari = UDVAR.lampak.map(l => ({ x: l.x, y: l.y, z: l.z, ero: 9 }));
+let kesz, lampak = utcai;
+const kep = n => kepTextura(`/assets/kep/${n}.webp`), anyag = (n, haz, k, o = {}) => { const t = kepTextura(`/assets/ph/${n}_diff.webp`), r = kepTextura(`/assets/ph/${n}_nor.webp`); r.colorSpace = THREE.NoColorSpace; return nedves({ szin: t, nor: r, haz, k, ...o }); };
 
-// Nedves kövezet: a kő színe a lámpák alatt világosodik, a víz a szemközti házsort tükrözi.
-function kovezet(tex, arm, nor, haz) {
-  for (const t of [tex, arm, nor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; } const L = lampak.map(l => new THREE.Vector3(l.x, 3.6, l.z));
-  return new THREE.ShaderMaterial({ uniforms: { k: { value: tex }, nr: { value: nor }, h: { value: haz }, L: { value: L } }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-    fragmentShader: `varying vec3 w;uniform sampler2D k,nr,h;uniform vec3 L[4];
-    void main(){vec2 u=w.xz/2.6;vec3 a=texture2D(k,u).rgb,n=texture2D(nr,u).xyz*2.-1.;n.xy/=1.+max(0.,distance(w,cameraPosition)-5.)*.09;vec3 N=normalize(vec3(n.x*.2,1.,n.y*.2));vec3 v=normalize(w-cameraPosition);
-    vec3 f=vec3(.012,.014,.02);for(int i=0;i<4;i++){vec3 d=L[i]-w;float q=dot(d,d);f+=vec3(1.,.62,.27)*max(dot(N,normalize(d)),0.)*(i>1?1.9:5.2)/(q+3.);vec3 r=reflect(v,N);f+=vec3(1.,.6,.25)*pow(max(dot(r,normalize(d)),0.),26.)*1.1/(1.+q*.05);}
-    vec3 r=reflect(v,normalize(vec3(n.x*.14,1.,n.y*.14)));r.y=abs(r.y);float t=(${HAZ_Z.toFixed(1)}-w.z)/max(r.z,.02);vec3 p=w+r*t;vec2 c=vec2(.5-(p.x-${HAZ_KOZ.toFixed(1)})/${HAZ_SZ.toFixed(1)},${FOLD}+p.y/22.);c.x=1.-abs(1.-mod(c.x,2.));
-    vec3 tk=c.y<1.?texture2D(h,c,3.).rgb:vec3(.012,.02,.05);tk=mix(tk,vec3(.012,.02,.05),smoothstep(.85,1.,c.y));float fr=.05+.95*pow(1.-max(dot(-v,N),0.),4.);
-    gl_FragColor=vec4(a*f*1.1+tk*fr*.75,1.);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    }` });
-}
 // Kinti tárgy: a szobák lámpái nem érik el, ezért a fényét csúcsonként, a négy utcai lámpából számoljuk.
 function kinti(o, bura) {
   o.updateMatrixWorld(true); const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), d = new THREE.Vector3(); o.traverse(q => {
     if (!q.isMesh) return; q.userData.uveg = [q.material].flat().every(m => m.transparent || m.transmission > 0 || /glass/i.test(m.name)); const g = q.geometry = q.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, c = new Float32Array(P.count * 3); nm.getNormalMatrix(q.matrixWorld);
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(q.matrixWorld); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); let f = 0; for (const l of lampak) { d.set(l.x, 3.75, l.z).sub(v); const r = d.lengthSq(); f += Math.max(0.12, n.dot(d.normalize())) * 7 / (r + 2.5); } if (f > 0 && v.y > 3.45 && v.y < 3.86 && lampak.some(l => l.sajat && Math.hypot(l.x - v.x, l.z - v.z) < 0.2)) f += 1.3; const e = 0.2 + 0.1 * n.y; c.set([f + e, f * 0.66 + e * 1.05, f * 0.32 + e * 1.3], i * 3); }
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(q.matrixWorld); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); let f = 0; for (const l of lampak) { d.set(l.x, l.y, l.z).sub(v); const r = d.lengthSq(); f += Math.max(0.12, n.dot(d.normalize())) * l.ero / (r + 2.5); } if (f > 0 && v.y > 3.45 && v.y < 3.86 && lampak.some(l => l.sajat && Math.hypot(l.x - v.x, l.z - v.z) < 0.2)) f += 1.3; const e = 0.2 + 0.1 * n.y; c.set([f + e, f * 0.66 + e * 1.05, f * 0.32 + e * 1.3], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3)); q.material = [q.material].flat().map(m => new THREE.MeshBasicMaterial({ map: m.map, color: m.map ? 0xffffff : m.color, vertexColors: true, side: m.side, transparent: m.transparent && !bura, opacity: bura ? 1 : m.opacity, alphaTest: m.alphaTest })); if (q.material.length === 1) q.material = q.material[0]; if (bura && q.userData.uveg) q.visible = false; q.castShadow = q.receiveShadow = false;
   }); return o;
 }
@@ -32,30 +21,49 @@ const rak = (g, nev, x, y, z, ry, mag) => { const m = modell(nev), b = m.userDat
 const parazs = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), r = q.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,214,150,1)'); r.addColorStop(0.18, 'rgba(255,170,80,.55)'); r.addColorStop(1, 'rgba(255,140,50,0)'); q.fillStyle = r; q.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 
 function utca() {
-  const g = new THREE.Group(), haz = kepTextura('/assets/kep/utca.webp'); haz.wrapS = haz.wrapT = THREE.ClampToEdgeWrapping; const hm = new THREE.MeshBasicMaterial({ map: haz, side: THREE.DoubleSide, fog: false, color: 0xbcbcbc }), M = 22 * (1 - FOLD);
+  lampak = utcai; const g = new THREE.Group(), haz = kep('utca'); haz.wrapS = haz.wrapT = THREE.ClampToEdgeWrapping; const hm = hazsor(haz, UTCA), M = 22 * (1 - FOLD);
   for (const q of [-1, 0, 1]) { const G = new THREE.PlaneGeometry(HAZ_SZ, M), u = G.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, FOLD + u.getY(i) * (1 - FOLD)); const p = new THREE.Mesh(G, hm); p.position.set(HAZ_KOZ + q * HAZ_SZ, M / 2, HAZ_Z); p.rotation.y = PI; p.scale.x = q ? -1 : 1; g.add(p); }
-  // A háztetők fölött az ég a kép felső szélének színével folytatódik, fölfelé sötétedve.
-  const eg = new THREE.PlaneGeometry(HAZ_SZ * 3, 30), al = new THREE.Color(0x132447).multiply(hm.color), fol = al.clone().multiplyScalar(0.62), sz = []; for (let i = 0; i < eg.attributes.position.count; i++) sz.push(...(eg.attributes.position.getY(i) > 0 ? fol : al)); eg.setAttribute('color', new THREE.Float32BufferAttribute(sz, 3)); const ep = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); ep.position.set(HAZ_KOZ, M + 15, HAZ_Z); ep.rotation.y = PI; g.add(ep);
-  const T = n => kepTextura(`/assets/ph/${n}.webp`), nem = t => { t.colorSpace = THREE.NoColorSpace; return t; }, ko = kovezet(T('cobblestone_floor_04_diff'), nem(T('cobblestone_floor_04_arm')), nem(T('cobblestone_floor_04_nor')), haz);
-  const lap = (z0, z1, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(HAZ_SZ * 3, z1 - z0).rotateX(-PI / 2), ko); p.position.set(HAZ_KOZ, y, (z0 + z1) / 2); g.add(p); }, szegely = new THREE.MeshBasicMaterial({ color: 0x14110e }), szel = z => { const p = new THREE.Mesh(new THREE.BoxGeometry(HAZ_SZ * 3, 0.14, 0.16), szegely); p.position.set(HAZ_KOZ, -0.07, z); g.add(p); };
-  lap(7.12, 9.3, 0); szel(9.36); lap(9.4, 17.4, -0.13); szel(17.46); lap(17.5, HAZ_Z, 0);
+  const ep = new THREE.Mesh(new THREE.PlaneGeometry(HAZ_SZ * 4, 60), hm); ep.position.set(HAZ_KOZ, M + 30, HAZ_Z); ep.rotation.y = PI; g.add(ep); // a háztetők fölött a felhős ég
+  const ko = anyag('cobblestone_floor_04', haz, UTCA), szegely = anyag('concrete_floor_worn_001', haz, UTCA, { lep: 1.4, viz: 0.7 }), parkany = anyag('worn_plaster_wall', haz, UTCA, { lep: 1.8, viz: 0.35, arny: 0xb9a988 });
+  const lap = (z0, z1, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(HAZ_SZ * 3, z1 - z0).rotateX(-PI / 2), ko); p.position.set(HAZ_KOZ, y, (z0 + z1) / 2); g.add(p); }, test = (m, w, h, d, x, y, z) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); p.position.set(x, y, z); g.add(p); };
+  lap(7.12, 9.3, 0); test(szegely, HAZ_SZ * 3, 0.14, 0.16, HAZ_KOZ, -0.07, 9.36); lap(9.4, 17.4, -0.13); test(szegely, HAZ_SZ * 3, 0.14, 0.16, HAZ_KOZ, -0.07, 17.46); lap(17.5, HAZ_Z, 0);
+  for (const y of [3.72, 7.62]) { test(parkany, 24, 0.12, 0.26, -3, y, 7.27); test(parkany, 24, 0.07, 0.38, -3, y + 0.095, 7.33); } // a saját ház osztópárkányai
   const f = new THREE.SpriteMaterial({ map: parazs(), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: 0x4a4038 }); for (const l of lampak) { if (!l.sajat) continue; rak(g, 'street_lamp_01', l.x, 0, l.z, 0, 4.1); const izzo = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.055, 0.26, 12), new THREE.MeshBasicMaterial({ color: 0xffc98a, fog: false })); izzo.position.set(l.x, 3.64, l.z); g.add(izzo); const s = new THREE.Sprite(f); s.position.set(l.x, 3.68, l.z - 0.32); s.scale.setScalar(1.1); g.add(s); }
   g.add(parkolok(kinti, -0.13, { haz, lampak: lampak.map(l => new THREE.Vector3(l.x, 3.75, l.z)), hazZ: HAZ_Z, hazKoz: HAZ_KOZ, hazSz: HAZ_SZ, fold: FOLD })); rak(g, 'planter_box_01', -4.9, 0, 8.7, 0, 0.62); rak(g, 'planter_box_01', 3.1, 0, 8.7, 0, 0.62); rak(g, 'water_manhole_cover', 1.2, -0.128, 13.2, 0.4, 0.03);
-  return g;
+  g.add(csobbanas(UTCA, 700, [-12, 15, 7.5, 9.3, 0]), csobbanas(UTCA, 1100, [-14, 17, 9.4, 15, -0.13])); return g;
 }
-// A hátsó ablakok előtt a belső udvar túloldala: 11 méterre van, alul-felül túlnyúlik azon, ami a párkány fölül látszik.
+// A hátsó ablakok előtt a belső udvar: szemben a gangos ház, alattunk a nyomda kátránypapíros lapos teteje, kétoldalt a saját ház hátranyúló szárnyai. Minden test a valódi helyiségek helyén és méretében áll.
+const KI = 0.1; // ennyivel van kijjebb a homlokzat a szobák belső falánál
 function udvar(oldalt) {
-  const g = new THREE.Group(), t = kepTextura('/assets/kep/udvar.webp'), m = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, fog: false, color: 0x9a9a9a }), W = 34, H = W * 9 / 16; for (const q of [-1, 0, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m); p.position.set(2 + q * W, H / 2 - 0.4, -21); p.scale.x = q ? -1 : 1; g.add(p); }
-  const ko = kepTextura('/assets/ph/cobblestone_floor_04_diff.webp').clone(); ko.wrapS = ko.wrapT = THREE.RepeatWrapping; ko.repeat.set(40, 7); const alap = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, 16.2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: ko, color: 0x6a5f52, fog: false })); alap.position.set(2, 0, -13.3); g.add(alap);
-  const sz = (c, w, h, d, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c, fog: false })); q.position.set(x, y, z); g.add(q); };
-  sz(0x232a3a, W * 3, 24, 0.02, 2, H + 11, -21.05); sz(0x3a3026, W * 3, 0.34, 0.5, 2, H - 0.3, -20.8);
-  if (oldalt) { const k = new THREE.Group(); g.rotation.y = -PI / 2; g.position.set(9.62, -0.12, -3.4); k.add(g); return k; }
-  // A nyomda kátránypapíros lapos teteje a hátsó ablakok alatt, világító felülvilágítókkal és bádogszegéllyel.
-  const TETO = 4.3; const katrany = kepTextura('/assets/ph/concrete_floor_worn_001_diff.webp').clone(); katrany.wrapS = katrany.wrapT = THREE.RepeatWrapping; katrany.repeat.set(5, 2.2); const teto = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 8.1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: katrany, color: 0x77727a, fog: false })); teto.position.set(2.2, TETO, -9.25); g.add(teto);
-  const also = teto.clone(); also.scale.set(3.7 / 13.4, 1, 1); also.position.set(-6.35, 3.3, -9.25); g.add(also); sz(0x3a3026, 0.1, 1, 8.1, -4.45, 3.8, -9.25); sz(0x3a3026, 0.1, 3.3, 8.1, -8.15, 1.65, -9.25); // mellette az öltöző alacsonyabb teteje
-  for (let x = -3.5; x < 8.8; x += 1) sz(0x141316, 0.05, 0.012, 8, x, TETO + 0.006, -9.25); sz(0x2c2e33, 13.6, 0.26, 0.14, 2.2, TETO + 0.1, -13.3);
-  for (const x of [-2.2, 1.7, 5.6]) { sz(0x25272b, 1.9, 0.3, 1.3, x, TETO + 0.15, -10.9); sz(0x8a5f30, 1.72, 0.02, 1.12, x, TETO + 0.305, -10.9); for (const q of [-0.43, 0, 0.43]) sz(0x17181b, 0.04, 0.03, 1.12, x + q, TETO + 0.318, -10.9); }
-  return g;
+  lampak = udvari; const g = new THREE.Group(), t = kep('udvar'), { sz: W, m: H } = UDVAR, TT = new THREE.Matrix4(); if (oldalt) { g.rotation.y = -PI / 2; g.position.set(9.62, -0.12, -3.4); g.updateMatrix(); TT.copy(g.matrix).invert(); }
+  const hm = hazsor(t, UDVAR); hm.uniforms.T.value = TT; for (const q of [-1, 0, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), hm); p.position.set(2 + q * W, H / 2 - 0.4, -21); p.scale.x = q ? -1 : 1; g.add(p); } const ep = new THREE.Mesh(new THREE.PlaneGeometry(W * 4, 60), hm); ep.position.set(2, H - 0.4 + 30, -21); g.add(ep);
+  const A = (n, o) => anyag(n, t, UDVAR, { T: TT, ...o }), ko = A('cobblestone_floor_04', { arny: 0x8f8678 }), alap = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, 16.2).rotateX(-PI / 2), ko); alap.position.set(2, 0, -13.3); g.add(alap);
+  const vissza = () => { const k = new THREE.Group(); k.add(g); return k; }; if (oldalt) { g.add(csobbanas(UDVAR, 900, [-8, 12, -14, -5.4, 0])); viz.oldalt = TT; return vissza(); }
+  const fal = A('worn_plaster_wall', { lep: 2.2, viz: 0.25, arny: 0xb9a071 }), tegla = A('dark_brick_wall', { lep: 1.1, viz: 0.35 }), katrany = A('bitumen', { lep: 2.4, viz: 1, arny: 0xb0acb4 }), badog = A('corrugated_iron_02', { lep: 1.9, viz: 0.8 }), sima = A('metal_plate_02', { lep: 1.2, viz: 0.8, arny: 0x8c9196 }), fem = A('metal_plate_02', { lep: 1.3, viz: 0.6, arny: 0x3d4441 });
+  const T3 = (m, x0, x1, y0, y1, z0, z1, del) => { const q = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); if (del) { const i = [...q.index.array]; i.splice(24, 6); q.setIndex(i); q.clearGroups(); } const p = new THREE.Mesh(q, m); p.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(p); return p; }, henger = (m, r, h, x, y, z, r2 = r) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, 20), m); p.position.set(x, y + h / 2, z); g.add(p); return p; };
+  // szárnyak a második emeleten, mosdók és irodák; alattuk acéloszlopok állnak a nyomda tetején
+  const TETO = 4.3, E2 = 7.82, E3 = 11.5, K = -2.9; for (const [x0, x1, z0] of [[-4.2, -1.9, -9.2], [-1.7, 0.6, -11], [0.8, 8.6, -7.6]]) { T3(fal, x0 - KI, x1 + KI, E2, E3, z0 - KI, K, 1); T3(sima, x0 - KI - 0.1, x1 + KI + 0.1, E3, E3 + 0.1, z0 - KI - 0.16, K, 1); T3(fem, x0 - KI, x1 + KI, E2 - 0.16, E2, z0 - KI, z0 - KI + 0.12); for (const x of [x0 + 0.02, x1 - 0.02]) henger(sima, 0.07, E2 - TETO, x, TETO, z0 + 0.1); }
+  T3(fal, -6.1, 8.7, TETO, E2, -5.1, K - 0.1, 1); T3(sima, -6.2, 8.8, E2 - 0.06, E2, -5.24, -5.1); T3(fal, -8.1, -6.1, 0, E2, -4.7, -4.5, 1); T3(fal, -12.7, -8.1, 0, E2, -5.3, -5.1, 1); T3(fal, -12.7, -8.12, E2, E3, -5.3, -5.1, 1);
+  // kis fürdőablakok a szárnyak oldalán, mögöttük ég a villany
+  const ablak = (x, y, z, ir) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.72), new THREE.MeshBasicMaterial({ map: opal(), color: 0x9a8660, fog: false })); p.rotation.y = ir * PI / 2; p.position.set(x + ir * 0.012, y, z); g.add(p); for (const [w, h, a, b] of [[0.05, 0.82, -0.27, 0], [0.05, 0.82, 0.27, 0], [0.58, 0.05, 0, 0.385], [0.03, 0.72, 0, 0]]) T3(fem, x - 0.02, x + 0.04 * (ir > 0 ? 1 : 1), y + b - h / 2, y + b + h / 2, z + a - w / 2, z + a + w / 2); T3(sima, Math.min(x, x + ir * 0.12), Math.max(x, x + ir * 0.12), y - 0.42, y - 0.38, z - 0.34, z + 0.34); };
+  ablak(-4.2 - KI, 10.1, -6.9, -1); ablak(0.6 + KI, 10.1, -9.6, 1); for (const [x, z] of [[-4.2 - KI - 0.06, -5.2], [0.6 + KI + 0.06, -7.95], [-1.9 + KI + 0.06, -9.05]]) henger(sima, 0.05, E3 - TETO, x, TETO, z);
+  // a nyomda teteje: attika bádogfedéssel, varratok, felülvilágítók, kémények, szellőzők
+  T3(tegla, -4.5, 8.9, 0, TETO, -13.4, -5.1, 1); const teto = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 8.3).rotateX(-PI / 2), katrany); teto.position.set(2.2, TETO + 0.004, -9.25); g.add(teto); for (let x = -3.5; x < 8.8; x += 1) T3(katrany, x - 0.05, x + 0.05, TETO, TETO + 0.014, -13.2, -5.1);
+  for (const [x0, x1, z0, z1] of [[-4.5, 8.9, -13.4, -13.18], [-4.5, -4.28, -13.18, -5.1], [8.68, 8.9, -13.18, -5.1]]) { T3(tegla, x0, x1, TETO, TETO + 0.36, z0, z1); T3(sima, x0 - 0.04, x1 + 0.04, TETO + 0.36, TETO + 0.39, z0 - 0.04, z1 + 0.04); }
+  const uv = new THREE.MeshBasicMaterial({ map: opal(), color: 0xb08a50, fog: false, side: THREE.DoubleSide }); for (const x of [-2.6, 2.6, 6.2]) { const z = x < 0 ? -11.6 : -11; T3(tegla, x - 1, x + 1, TETO, TETO + 0.3, z - 0.7, z + 0.7); for (const q of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 0.82), uv); p.rotation.set(-PI / 2 + q * 0.56, 0, 0, 'XYZ'); p.position.set(x, TETO + 0.52, z + q * 0.345); g.add(p); for (let i = -2; i <= 2; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.84, 0.03), fem); b.rotation.copy(p.rotation); b.position.set(x + i * 0.475, TETO + 0.53, z + q * 0.345); g.add(b); } } T3(sima, x - 1, x + 1, TETO + 0.72, TETO + 0.76, z - 0.06, z + 0.06); for (const q of [-1, 1]) { const h = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([x + q * 0.97, TETO + 0.3, z - 0.69 * q, x + q * 0.97, TETO + 0.74, z, x + q * 0.97, TETO + 0.3, z + 0.69 * q], 3)), sima); h.geometry.computeVertexNormals(); g.add(h); } }
+  for (const [x, z, m] of [[8.1, -12.5, 1.9], [-3.7, -6.4, 1.5], [4.5, -12.7, 1.3]]) { T3(tegla, x - 0.3, x + 0.3, TETO, TETO + m, z - 0.22, z + 0.22); T3(sima, x - 0.37, x + 0.37, TETO + m, TETO + m + 0.08, z - 0.29, z + 0.29); for (const q of [-0.13, 0.13]) henger(tegla, 0.085, 0.3, x + q, TETO + m + 0.08, z, 0.07); } for (const [x, z] of [[1.2, -12.4], [7.4, -8.6], [-3.5, -9.9]]) { henger(sima, 0.11, 0.5, x, TETO, z); henger(sima, 0.22, 0.1, x, TETO + 0.5, z, 0.04); }
+  rak(g, 'exterior_aircon_unit', 7.3, TETO + 0.1, -10, PI, 0.8); T3(tegla, 6.9, 7.1, TETO, TETO + 0.1, -10.25, -9.75); T3(tegla, 7.5, 7.7, TETO, TETO + 0.1, -10.25, -9.75); rak(g, 'wooden_crate_02', -3.3, TETO, -12.6, 0.3, 0.42);
+  // mellette a régi öltöző alacsonyabb, bádogfedésű épülete, ereszcsatornával
+  T3(tegla, -8.2, -4.5, 0, 3.2, -13.4, -4.7, 1); const ferde = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 8.9).rotateX(-PI / 2), badog); ferde.rotation.z = 0.09; ferde.position.set(-6.45, 3.4, -9.1); g.add(ferde); T3(sima, -8.56, -8.42, 3.12, 3.22, -13.5, -4.7); henger(sima, 0.045, 3.1, -8.3, 0.05, -12.9); T3(tegla, -7.3, -6.8, 3.2, 4.7, -12.4, -11.9); T3(sima, -7.37, -6.73, 4.7, 4.78, -12.47, -11.83);
+  for (const [n, x, z, r, m] of [['metal_trash_can', -9, -12.2, 0.2, 0.95], ['metal_trash_can', -9.1, -11.3, 1.2, 0.95], ['wooden_crate_01', -9.2, -9.6, 0.2, 0.55], ['wooden_crate_02', -9.25, -8.7, 0.5, 0.5], ['Barrel_01', -9, -7.4, 0, 0.9], ['planter_box_01', -11.6, -16, PI / 2, 0.6], ['planter_box_01', 1, -16.4, 0, 0.6]]) rak(g, n, x, 0, z, r, m);
+  rak(g, 'industrial_wall_lamp', 4.9, 6.75, -5.17, PI, 0.34); g.add(csobbanas(UDVAR, 900, [-4.2, 8.6, -13, -5.3, TETO]), csobbanas(UDVAR, 240, [-8.3, -4.6, -13, -5, 3.42]), csobbanas(UDVAR, 420, [-16, 12, -18, -13.6, 0])); return g;
 }
-// Minden ablakos szoba a maga példányát kapja, a geometria és az anyag közös.
-export function kilatas(melyik) { kesz ||= {}; const m = kesz[melyik] ||= melyik === 'udvar' ? udvar() : melyik === 'oldalt' ? udvar(true) : utca(), g = m.clone(true); g.userData.kint = 1; g.traverse(o => { o.userData.kint = 1; }); return g; }
+const opal = () => { if (opal.t) return opal.t; const c = document.createElement('canvas'); c.width = 128; c.height = 128; const q = c.getContext('2d'), r = q.createRadialGradient(64, 46, 6, 64, 64, 92); r.addColorStop(0, '#fff3d0'); r.addColorStop(0.5, '#d8b06a'); r.addColorStop(1, '#5d4320'); q.fillStyle = r; q.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(${i % 2 ? '255,240,200' : '40,24,8'},.06)`; q.fillRect(Math.random() * 128, Math.random() * 128, 3, 7); } opal.t = new THREE.CanvasTexture(c); opal.t.colorSpace = THREE.SRGBColorSpace; return opal.t; };
+// Az ablaküveg vize az adott kilátás képét töri meg.
+export function viz(melyik) { const ud = melyik !== 'utca'; return uvegviz(melyik, kep(ud ? 'udvar' : 'utca'), ud ? UDVAR : UTCA, viz[melyik]); }
+const esok = {};
+// Minden ablakos szoba a maga példányát kapja, a geometria és az anyag közös. fal: a külső fal síkja, az eső azon kívül hull.
+export function kilatas(melyik, fal) {
+  kesz ||= {}; const m = kesz[melyik] ||= melyik === 'udvar' ? udvar() : melyik === 'oldalt' ? udvar(true) : utca(), g = m.clone(true), ud = melyik !== 'utca', z = melyik === 'oldalt' ? 9.62 - fal : fal, e = (esok[melyik + z] ||= eso(ud ? UDVAR : UTCA, z)).clone(); e.position.z = z; (melyik === 'oldalt' ? g.children[0] : g).add(e);
+  g.userData.kint = 1; g.traverse(o => { o.userData.kint = 1; }); return g;
+}

@@ -7,6 +7,7 @@ export const MERETHATAR = 900000;
 const AZ = /^[a-z0-9]{6,16}$/, MI = /^[a-z]{1,12}$/, ORANKENT_UJ = 300;
 const TABLAK = [
   'CREATE TABLE IF NOT EXISTS jatekos (az TEXT PRIMARY KEY, sorszam INTEGER NOT NULL, elso INTEGER NOT NULL, utolso INTEGER NOT NULL, cimke TEXT, adat TEXT NOT NULL, kivonat TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS proba (ki TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS esemeny (az TEXT NOT NULL, t INTEGER NOT NULL, mi TEXT NOT NULL, mit TEXT NOT NULL, PRIMARY KEY (az, t, mi, mit)) WITHOUT ROWID'
 ];
 const kesz = new WeakSet();
@@ -48,10 +49,18 @@ const nevek = () => ({
 });
 const sorbol = r => ({ az: r.az, sorszam: r.sorszam, elso: r.elso, utolso: r.utolso, cimke: r.cimke || '', ...JSON.parse(r.kivonat) });
 
+// Jelszópróbálgatás ellen: ugyanarról a címről negyedóránként legfeljebb ennyi hibás belépés; a cím csak lenyomatként marad meg.
+const PROBA = 10, NEGYED = 900000, ekezetes = s => { try { return decodeURIComponent(s); } catch { return s; } };
+async function beleptet(db, jegy, kulcs, cim) {
+  const ki = cim && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('proba:' + cim)))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''), t = Date.now();
+  if (ki) { await tablak(db); if ((await egy(db, 'SELECT COUNT(*) AS n FROM proba WHERE ki = ?1 AND t > ?2', ki, t - NEGYED)).n >= PROBA) return [429, { hiba: 'Túl sok hibás próbálkozás. Negyedóra múlva újra lehet.' }]; }
+  const a = String(jegy || '').replace(/^Bearer /, ''), k = kulcs.trim(); if (await kulcsJo(a, k) || await kulcsJo(ekezetes(a), k)) return null;
+  if (ki && a) { await fut(db, 'DELETE FROM proba WHERE t < ?1', t - NEGYED); await fut(db, 'INSERT INTO proba (ki, t) VALUES (?1, ?2)', ki, t); } return [401, { hiba: 'Hibás jelszó.' }];
+}
 // ut: az /api/ utáni rész. Visszaadja a [állapotkód, válasz] párt, vagy nullt, ha nem ide tartozik.
-export async function kezelUzem(ut, be, { db, kulcs, jegy }) {
+export async function kezelUzem(ut, be, { db, kulcs, jegy, cim }) {
   if (!/^(statisztika|uzemelteto)(\/|$)/.test(ut)) return null; if (!db) return [503, { hiba: 'Nincs beállítva az adattár.' }]; if (!fa(be)) return [400, { hiba: 'Hibás kérés.' }];
-  if (ut.startsWith('uzemelteto')) { if (!kulcs) return [503, { hiba: 'Nincs beállítva az üzemeltetői kulcs.' }]; if (!await kulcsJo(String(jegy || '').replace(/^Bearer /, ''), kulcs)) return [401, { hiba: 'Hibás kulcs.' }]; }
+  if (ut.startsWith('uzemelteto')) { if (!kulcs) return [503, { hiba: 'Nincs beállítva az üzemeltetői jelszó.' }]; const nem = await beleptet(db, jegy, kulcs, cim); if (nem) return nem; }
   await tablak(db);
   if (ut === 'statisztika') return fogad(db, be);
   if (ut === 'statisztika/torol' || ut === 'uzemelteto/torol') return torol(db, be.az);

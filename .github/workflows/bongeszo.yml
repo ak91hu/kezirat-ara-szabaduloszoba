@@ -1,12 +1,35 @@
 name: Bongeszotesztek
-on: workflow_dispatch
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: bongeszo-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  e2e:
+  lista:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
     permissions:
       contents: read
+    outputs:
+      fajlok: ${{ steps.l.outputs.fajlok }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "fajlok=$(ls tests/e2e/*.spec.js | xargs -n1 basename -s .spec.js | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+  e2e:
+    needs: lista
+    name: ${{ matrix.fajl }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        fajl: ${{ fromJson(needs.lista.outputs.fajlok) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,4 +41,4 @@ jobs:
           SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
         run: bash tools/private/unpack.sh private szereplok alakok hang targyak
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test tests/e2e/${{ matrix.fajl }}.spec.js

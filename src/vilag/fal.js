@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { kepTextura } from './anyagok.js';
 // Mennyire kopott a fal: szobánként 0–1
-const KOR = { porta: 0.5, foldszint: 0.55, lepcso: 0.62, emelet: 0.42, iroda: 0.3, targyalo: 0.35, ertekesites: 0.34, grafika: 0.38, teakonyha: 0.5, olvasoszoba: 0.36, ruhatar: 0.52, folyoso: 0.8, oltozo: 0.78, titkarsag: 0.35 };
+const KOR = { porta: 0.5, foldszint: 0.55, lepcso: 0.62, emelet: 0.42, iroda: 0.3, targyalo: 0.35, ertekesites: 0.34, grafika: 0.38, teakonyha: 0.5, olvasoszoba: 0.36, ruhatar: 0.52, folyoso: 0.8, dolgozoi: 0.66, oltozo: 0.78, titkarsag: 0.35 };
 const lap = {}; const kep = n => { if (!lap[n]) { lap[n] = kepTextura(`/assets/ph/${n}.webp`); lap[n].colorSpace = THREE.NoColorSpace; lap[n].wrapS = lap[n].wrapT = THREE.RepeatWrapping; } return lap[n]; };
 // Sima, ismétlődő zaj: 128 × 128 véletlen érték, négy képpontos átmenettel. Képből olvasva nincs kerekítési varrat, és olcsóbb is.
 let zajT; const zaj = () => zajT ||= (() => { const C = 128, N = 512, v = Float32Array.from({ length: C * C }, (_, i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); }), d = new Uint8Array(N * N), s = t => t * t * (3 - 2 * t); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = x >> 2, b = y >> 2, f = s((x & 3) / 4), g = s((y & 3) / 4), q = (i, j) => v[(b + j) % C * C + (a + i) % C]; d[y * N + x] = 255 * ((q(0, 0) * (1 - f) + q(1, 0) * f) * (1 - g) + (q(0, 1) * (1 - f) + q(1, 1) * f) * g); } const t = new THREE.DataTexture(d, N, N, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })();

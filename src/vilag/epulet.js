@@ -7,11 +7,12 @@ import { BETU, feliratTex } from './irat.js';
 import { berendez, festmeny } from './berendezes.js';
 import { ajtok } from './ajtolap.js';
 import { fizikaIndul } from './fizika.js';
-import { kilatas } from './kint.js';
+import { kilatas, viz } from './kint.js';
 import { emelet, emeletSzobak } from './emelet.js';
 import { piheno, pihenoSzobak } from './piheno.js';
 import { koteszet, kotesSzobak } from './kotes.js';
 import { cukorka, terek, terekSzobak } from './terek.js';
+import { ujSzobak, ujhelyek } from './ujhelyek.js';
 import { pince } from './pince.js';
 import { piktogram } from './piktogram.js';
 import { fokapu, labtorlo } from './fokapu.js';
@@ -23,24 +24,15 @@ import { billentyuzet, bronz, forgovilla, kijelzo, minigep, monitor, nemes, olva
 let E = null; export const epulet = () => E;
 const PI = Math.PI;
 
-const esoU = { ido: { value: 0 } }; export const esoIdo = t => { esoU.ido.value = t; };
-let esoM; // az üvegen ülő és lefutó cseppek; ami egy képpontnál kisebb lenne, elhalványul, ezért járás közben sem villódzik
-function esoAnyag() {
-  return esoM ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: esoU, vertexShader: 'varying vec2 v;varying vec3 w;void main(){v=uv;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-    fragmentShader: `varying vec2 v;varying vec3 w;uniform float ido;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.55);}
-    float csepp(vec2 d,float r,float px){float t=smoothstep(r+px,r-px,length(d));return t*clamp(r/px-.6,0.,1.)*(.28+.72*smoothstep(-r,r,d.y));}
-    void main(){vec2 p=vec2(w.x+w.z,w.y);float px=max(length(dFdx(p)),length(dFdy(p)))*.75+1e-5,a=0.;
-    vec2 q=p*16.,i=floor(q),f=(fract(q)-.5)/16.;float k=h(i);a+=step(.8,k)*csepp(f-(vec2(h(i+3.),h(i+9.))-.5)*.035,.0022+.0035*h(i+5.),px);
-    float o=floor(p.x*9.),b=h(vec2(o,3.));if(b>.62){float u=(p.y+ido*(.018+.03*b))*1.3+b*9.,j=floor(u),c=h(vec2(o,j)),x=(fract(p.x*9.)-.5)/9.-(c-.5)*.06-.004*sin(p.y*19.+o);float y=(fract(u)-.12)/1.3;if(c>.45){a+=csepp(vec2(x,y*.8),.0052,px);a+=.16*smoothstep(.0028+px,.0,abs(x))*step(0.,y)*smoothstep(.5,.0,y)*clamp(.0028/px-.3,0.,1.);}}
-    float sz=smoothstep(.05,.0,min(min(v.x,1.-v.x),min(v.y,1.-v.y)));gl_FragColor=vec4(vec3(.17,.17,.18)*(.5+a),clamp(a*.55+sz*.1+.03,0.,.7));}` });
-}
 export const ablakok = [];
 // Ablak: tok, osztók, nedves üveg, háttérben az utca. f: melyik fal
 function ablak(s, f, k, w, a, t, o = {}) {
   const vz = f === 'e' || f === 'd', fix = { e: s.z0, d: s.z1, k: s.x1, n: s.x0 }[f], ki = f === 'e' || f === 'n' ? -1 : 1, ma = o.mat || (['porta', 'iroda', 'targyalo', 'olvasoszoba', 'lepcso'].includes(s.id) ? M.dio : elefantcsont()), h = t - a, d = (m, u, v, b, du, y, dn) => vz ? s.doboz(m, u, v, b, k + du, y, fix + ki * dn, { r: 0.006 }) : s.doboz(m, b, v, u, fix + ki * dn, y, k + du, { r: 0.006 });
   ablakDisz(d, (geo, m, du, y, dn) => { s.test(m, geo, vz ? k + du : fix + ki * dn, y, vz ? fix + ki * dn : k + du, { ry: vz ? 0 : PI / 2, uv: 1 }).userData.resze = 1; }, ma, w, a, t, s.id === 'lepcso' || s.h - t > 0.36);
-  const g = new THREE.PlaneGeometry(w, h), r = vz ? 0 : PI / 2, x = vz ? k : fix + ki * 0.12, z = vz ? fix + ki * 0.12 : k; const u = new THREE.Mesh(g, esoAnyag()); u.position.set(x, s.y + a + h / 2, z); u.rotation.y = r; s.g.add(u); ablakok.push(u);
-  if (o.utca !== false && !s.utcak) { s.utcak = 1; s.g.add(kilatas(o.utca || 'utca')); }
+  const g = new THREE.PlaneGeometry(w, h), r = vz ? 0 : PI / 2, x = vz ? k : fix + ki * 0.12, z = vz ? fix + ki * 0.12 : k; const u = new THREE.Mesh(g, viz(o.utca || 'utca')); u.position.set(x, s.y + a + h / 2, z); u.rotation.y = r; s.g.add(u); ablakok.push(u);
+  if (o.utca !== false && !s.utcak) { s.utcak = 1; s.g.add(kilatas(o.utca || 'utca', fix + ki * 0.16)); }
+  // kinti bádogpárkány, lejtéssel
+  const pk = new THREE.Mesh(new THREE.BoxGeometry(vz ? w + 0.14 : 0.26, 0.022, vz ? 0.26 : w + 0.14), M.acel); pk.position.set(vz ? k : fix + ki * 0.25, s.y + a - 0.035, vz ? fix + ki * 0.25 : k); pk.rotation[vz ? 'x' : 'z'] = (vz ? ki : -ki) * 0.13; pk.userData.kint = 1; s.g.add(pk);
   s.lampa(vz ? k : fix - ki * 0.25, a + h * 0.6, vz ? fix - ki * 0.25 : k, 0x7f9fd8, o.ero ?? 1.6, 5);
   // radiátor
   if (o.radiator !== false && a > 0.7) s.modell('radiator', vz ? k : fix - ki * 0.13, 0, vz ? fix - ki * 0.13 : k, { e: 0, d: PI, k: -PI / 2, n: PI / 2 }[f], { mag: 0.68 });
@@ -72,7 +64,7 @@ const NY = (f, k, w = 1.0, t = 2.15, a = 0) => ({ f, k, w, a, t });
 
 export function epit(scene, puzzle, zarak) {
   const e = E = { sz: {}, scene }; const uj = (...a) => (e.sz[a[0]] = new Szoba(...a)); const u = zarak;
-  const por = uj('porta', -4.2, 4, 0, 7, 0, 3.4), lep = uj('lepcso', 4.2, 8.6, 0, 7, -4, 15.2), fol = uj('folyoso', -4.2, 8.6, -2.8, -0.2, 0, 3.1), nyo = uj('nyomda', -4.2, 8.6, -13, -3, 0, 3.7), olt = uj('oltozo', -8, -4.4, -8, -3, 0, 2.9), sot = uj('sotetkamra', -8, -4.4, -13, -8.2, 0, 2.7), sze = uj('szerkesztoseg', -6, 4, 0, 7, 4, 3.3), han = uj('hangszoba', 0, 8.6, -5, -0.2, 4, 3.0), iro = uj('iroda', -4.2, 4, 0, 7, 8, 3.4), kez = uj('kezirattar', -6, 4, -4, 5, -4, 3.1), ala = uj('alagut', 4.2, 8.6, -13, -0.2, -4, 2.9); emeletSzobak(uj); pihenoSzobak(uj); terekSzobak(uj); kotesSzobak(uj);
+  const por = uj('porta', -4.2, 4, 0, 7, 0, 3.4), lep = uj('lepcso', 4.2, 8.6, 0, 7, -4, 15.2), fol = uj('folyoso', -4.2, 8.6, -2.8, -0.2, 0, 3.1), nyo = uj('nyomda', -4.2, 8.6, -13, -3, 0, 3.7), olt = uj('oltozo', -8, -4.4, -8, -3, 0, 2.9), sot = uj('sotetkamra', -8, -4.4, -13, -8.2, 0, 2.7), sze = uj('szerkesztoseg', -6, 4, 0, 7, 4, 3.3), han = uj('hangszoba', 0, 8.6, -5, -0.2, 4, 3.0), iro = uj('iroda', -4.2, 4, 0, 7, 8, 3.4), kez = uj('kezirattar', -6, 4, -4, 5, -4, 3.1), ala = uj('alagut', 4.2, 8.6, -13, -0.2, -4, 2.9); emeletSzobak(uj); pihenoSzobak(uj); terekSzobak(uj); kotesSzobak(uj); ujSzobak(uj);
   const feher = szines(M.falbezs, 0xb3aa98);
 
   // ---------- PORTA
@@ -98,7 +90,7 @@ export function epit(scene, puzzle, zarak) {
 
   // ---------- LÉPCSŐHÁZ
   lep.kozep = new THREE.Vector3(6.4, 1.6, 1);
-  lep.hej(null, M.falbezs, M.plafon, [NY('n', 1, 1.4, 6.4, 4), NY('e', 5.4, 1.05, 6.15, 4), NY('n', 0.9, 1.05, 10.15, 8), NY('e', 5.4, 1.05, 10.15, 8), NY('e', 5.4, 1.05, 14.15, 12), NY('n', 0.9, 1.05, 14.15, 12), NY('n', 0.9, 1.05, 2.15, 0), NY('k', 0.9, 0.95, 2.1, 0), { f: 'd', k: 6.4, w: 1.3, a: 7.2, t: 9 }, { f: 'd', k: 6.4, w: 1.3, a: 11.2, t: 13 }].map(n => n), { lab: 0 });
+  lep.hej(null, M.falbezs, M.plafon, [NY('n', 1, 1.4, 6.4, 4), NY('e', 5.4, 1.05, 6.15, 4), NY('n', 0.9, 1.05, 10.15, 8), NY('e', 5.4, 1.05, 10.15, 8), NY('e', 5.4, 1.05, 14.15, 12), NY('n', 0.9, 1.05, 14.15, 12), NY('n', 0.9, 1.05, 2.15, 0), NY('k', 0.9, 0.95, 2.1, 0), NY('k', 0.9, 0.9, 10.1, 8), { f: 'd', k: 6.4, w: 1.3, a: 7.2, t: 9 }, { f: 'd', k: 6.4, w: 1.3, a: 11.2, t: 13 }].map(n => n), { lab: 0 });
   { const s = lep; const ko = szines(M.beton, 0xb9b2a6), kor = M.dio; ablak(s, 'd', 6.4, 1.3, 7.2, 9, { radiator: false }); ablak(s, 'd', 6.4, 1.3, 11.2, 13, { radiator: false });
     s.doboz(M.beton, 4.4, 0.05, 7, 6.4, -0.05, 3.5, { r: 0.001 });
     for (let i = 1; i < 4; i++) s.doboz(ko, 4.4, 0.22, 1.8, 6.4, i * 4 - 0.22, 0.9, { r: 0.01 }); for (let i = 0; i < 3; i++) {
@@ -107,12 +99,12 @@ export function epit(scene, puzzle, zarak) {
       const l = Math.hypot(3.4, 2), w = Math.atan2(2, 3.4); for (const [x, yy, r] of [[5.25, y + 1, -w], [7.55, y + 3, w]]) { s.doboz(feher, 2.1, 0.12, l, x, yy - 0.2, 3.5, { rx: r, r: 0.004 }); } s.doboz(kor, 0.055, 0.05, l + 0.1, 6.33, y + 1 + 0.98, 3.5, { rx: -w, r: 0.02 }); s.doboz(kor, 0.055, 0.05, l + 0.1, 6.47, y + 3 + 0.98, 3.5, { rx: w, r: 0.02 }); s.utkozo(6.4, 3.5, 0.2, 3.6, y, y + 5);
     }
     s.utkozo(7.55, 1.95, 2.1, 0.1, 0, 2); s.doboz(M.falbezs, 2.1, 3.74, 0.06, 7.55, 0, 1.86); s.utkozo(5.3, 1.86, 2.2, 0.1, 12, 13.2); for (let i = 0; i < 9; i++) s.doboz(M.feketefem, 0.02, 0.95, 0.02, 4.3 + i * 0.25, 12, 1.82); s.doboz(kor, 2.2, 0.05, 0.055, 5.3, 12.95, 1.82, { r: 0.02 });
-    const sz = [['PINCE', 'Kézirattár · Kazánház'], ['FÖLDSZINT', 'Porta · Ruhatár, mosdók · Nyomda, könyvkötészet'], ['I. EMELET', 'Szerkesztőség, tárgyaló · Hangszoba'], ['II. EMELET', 'Igazgató · Irodák, olvasószoba, mosdók']]; sz.forEach(([a, b], i) => { tabla(s, 0.72, 0.36, 7.2, i * 4 + (i === 1 ? 2.32 : 1.75), 0.012, 0, (x, w, h) => { x.fillStyle = '#3b1013'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c3a05a'; x.lineWidth = 6; x.strokeRect(12, 12, w - 24, h - 24); x.textAlign = 'center'; x.fillStyle = '#e6d3a4'; x.font = `600 120px ${BETU.konyv}`; x.fillText(a, w / 2, 210, w - 80); x.font = `62px ${BETU.konyv}`; x.fillText(b, w / 2, 360, w - 80); }, { rough: 0.45 }); s.modell('industrial_wall_lamp', 8.5, i * 4 + (i ? 2.45 : 2.5), i ? 0.95 : 0.2, -PI / 2, { mag: 0.26 }); s.lampa(8.2, i * 4 + 2.55, 0.95, 0xffd2a6, 16, 11); s.lampa(6.4, i * 4 + 3.4, 5.9, 0xa8c0ea, 6, 8); });
-    s.modell('potted_plant_01', 8.1, 8, 1.4, 1, { mag: 0.95, u: 1 }); s.modell('utility_box_01', 8.3, 4.0, 0.35, -PI / 2, { mag: 0.9, u: 1 }); const kf = keret(s, 0.44, 0.3, 4.215, 5.75, 2.35, PI / 2, null); kf.userData.foto = 'megnyito'; targy(s, kf, 'irat:megnyito_1996.jpg', 'Fénykép, 1996'); s.r.kf = kf; s.modell('wooden_crate_01', 7.0, 0, 1.53, 0.05, { mag: 0.42, u: 1 }); s.modell('metal_toolbox', 7.0, 0.402, 1.53, 0.5, { mag: 0.24 });
+    const sz = [['PINCE', 'Kézirattár · Kazánház, mosdó'], ['FÖLDSZINT', 'Porta · Ruhatár, mosdók · Nyomda, könyvkötészet, öltöző'], ['I. EMELET', 'Szerkesztőség, tárgyaló · Hangszoba · Mosdó'], ['II. EMELET', 'Igazgató · Irodák, olvasószoba, mosdók']]; sz.forEach(([a, b], i) => { tabla(s, 0.72, 0.36, 7.2, i * 4 + (i === 1 ? 2.32 : 1.75), 0.012, 0, (x, w, h) => { x.fillStyle = '#3b1013'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c3a05a'; x.lineWidth = 6; x.strokeRect(12, 12, w - 24, h - 24); x.textAlign = 'center'; x.fillStyle = '#e6d3a4'; x.font = `600 120px ${BETU.konyv}`; x.fillText(a, w / 2, 210, w - 80); x.font = `62px ${BETU.konyv}`; x.fillText(b, w / 2, 360, w - 80); }, { rough: 0.45 }); s.modell('industrial_wall_lamp', 8.5, i * 4 + (i ? 2.45 : 2.5), i ? 0.95 : 0.2, -PI / 2, { mag: 0.26 }); s.lampa(8.2, i * 4 + 2.55, 0.95, 0xffd2a6, 16, 11); s.lampa(6.4, i * 4 + 3.4, 5.9, 0xa8c0ea, 6, 8); });
+    s.modell('potted_plant_01', 6.55, 8, 0.35, 1, { mag: 0.95, u: 1 }); s.modell('utility_box_01', 8.3, 4.0, 0.35, -PI / 2, { mag: 0.9, u: 1 }); const kf = keret(s, 0.44, 0.3, 4.215, 5.75, 2.35, PI / 2, null); kf.userData.foto = 'megnyito'; targy(s, kf, 'irat:megnyito_1996.jpg', 'Fénykép, 1996'); s.r.kf = kf; s.modell('wooden_crate_01', 7.0, 0, 1.53, 0.05, { mag: 0.42, u: 1 }); s.modell('metal_toolbox', 7.0, 0.402, 1.53, 0.5, { mag: 0.24 });
   }
 
   // ---------- FOLYOSÓ
-  fol.hej(M.beton, M.falzold, M.plafon, [NY('d', 5.4, 1.05), NY('e', -1.9, 1.3, 2.25), NY('k', -1.5, 0.95)], {});
+  fol.hej(M.beton, M.falzold, M.plafon, [NY('d', 5.4, 1.05), NY('e', -1.9, 1.3, 2.25), NY('k', -1.5, 0.95), NY('n', -1.9, 0.9, 2.1)], {});
   { const s = fol; for (const x of [-1.6, 2.4, 6.6]) { opalbura(s, x, -1.5, 0xf4efe0); }
     s.r.neon = [s.lampa(-1.6, 2.85, -1.5, 0xcfe0ff, 8, 8), s.lampa(2.4, 2.85, -1.5, 0xcfe0ff, 8, 8), s.lampa(6.6, 2.85, -1.5, 0xcfe0ff, 8, 8)];
     s.modell('security_camera_01', 8.42, 2.68, -0.7, -PI / 2, { mag: 0.24 }); s.modell('wooden_ladder', 6.95, 0, -2.32, 0.2, { u: 1, mag: 1.9 }); s.modell('utility_box_01', 0.9, 0, -2.6, 0, { mag: 1.2, u: 1 }); kuka(s, 3.4, -2.45, 0.2, 0.6, { u: 0.4 }); for (const [y, r] of [[2.9, 0.035], [2.78, 0.022], [2.72, 0.014]]) s.cso(M.szurke, [[-4.2, y, -2.7], [8.6, y, -2.7]], r, { n: 2 }); for (let i = 0; i < 12; i++) s.doboz(M.acel, 0.02, 0.26, 0.05, -4 + i * 1.12, 2.68, -2.74);
@@ -186,7 +178,7 @@ export function epit(scene, puzzle, zarak) {
   ajto(e, 'iroda', 'lepcso', 'iroda', X, 0.9, 4.1, 8, 1.05, 2.15, 'fa', { felirat: 'Igazgató', zarva: u.iroda, uzenet: 'Hagyományos zár. „Igazgató” feliratú kulcs kellene.' }); ajto(e, 'kezirattar', 'lepcso', 'kezirattar', X, 0.9, 4.1, -4, 1.05, 2.15, 'acel', { felirat: 'Kézirattár', nev: 'Archívumajtó', zarva: u.kezirattar, olvaso: 1, olvasoY: 1.0, uzenet: 'A leolvasó pirosan ég. Bentről kattogás hallatszik, aztán csend. A portai makett mutatja, mikor nyílik.' });
   ajto(e, 'alagut', 'kezirattar', 'alagut', X, -2, 4.1, -4, 1.05, 2.15, 'acel', { felirat: 'Rakodó', nev: 'Rakodó felőli ajtó', zarva: u.alagut, uzenet: 'Zárva. Csak a rakodó felől nyílik.' });
 
-  emelet(e, ablak, ajto, festmeny); piheno(e, ablak, ajto, festmeny); terek(e, ablak, ajto, festmeny); koteszet(e, ablak, ajto, festmeny); cukorka(e.sz.porta, -1.24, 1.065, 2.48); nyomok(e); kamerak(e);
+  emelet(e, ablak, ajto, festmeny); piheno(e, ablak, ajto, festmeny); terek(e, ablak, ajto, festmeny); koteszet(e, ablak, ajto, festmeny); ujhelyek(e, ajto); cukorka(e.sz.porta, -1.24, 1.065, 2.48); nyomok(e); kamerak(e);
   for (const p of puzzle) p.epit?.(e);
   berendez(e); pince(e);
   for (const s of Object.values(e.sz)) { s.kesz(); s.g.userData.szoba = s.id; scene.add(s.g); }

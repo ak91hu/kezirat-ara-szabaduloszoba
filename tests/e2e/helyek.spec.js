@@ -6,7 +6,7 @@ const nyit = () => p.goto('/', { waitUntil: 'domcontentloaded' }).then(() => p.w
 test.beforeAll(async ({ browser }) => { test.setTimeout(180000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await nyit(); });
 test.afterAll(async () => { await p?.close(); });
 
-const SZOBAK = ['porta', 'lepcso', 'folyoso', 'nyomda', 'oltozo', 'sotetkamra', 'szerkesztoseg', 'hangszoba', 'iroda', 'kezirattar', 'alagut', 'emelet', 'ertekesites', 'grafika', 'noimosdo', 'ferfimosdo', 'teakonyha', 'olvasoszoba', 'ruhatar', 'vendegferfi', 'vendegnoi', 'targyalo', 'kazanhaz', 'konyvkoteszet'];
+const SZOBAK = ['porta', 'lepcso', 'folyoso', 'nyomda', 'oltozo', 'sotetkamra', 'szerkesztoseg', 'hangszoba', 'iroda', 'kezirattar', 'alagut', 'emelet', 'ertekesites', 'grafika', 'noimosdo', 'ferfimosdo', 'teakonyha', 'olvasoszoba', 'ruhatar', 'vendegferfi', 'vendegnoi', 'targyalo', 'kazanhaz', 'konyvkoteszet', 'dolgozoi', 'emeletimosdo', 'pincemosdo'];
 test('minden szoba szerepel a mérésben', async () => { expect(await p.evaluate(l => ({ hianyzik: Object.keys(window.__D).filter(k => !l.includes(k)), ures: Object.entries(window.__D).filter(([, d]) => d.length < 8).map(a => a[0]) }), SZOBAK)).toEqual({ hianyzik: [], ures: [] }); });
 for (const id of SZOBAK) test.describe(id, () => {
   const mer = (f) => p.evaluate(([id, f]) => { const s = window.__jatek.epulet().sz[id], d = window.__D[id], m = window.__m; if (!s) return ['nincs ilyen szoba']; return ({ lebeg: () => m.lebeg(d), alatt: () => m.alatamaszt(d, q => q.fajta === 'laza' || q.fajta === 'modell'), egymasban: () => m.egymasban(d), falban: () => m.falban(s, d), takart: () => m.takart(s, d) })[f](); }, [id, f]);

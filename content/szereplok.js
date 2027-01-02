@@ -21,7 +21,7 @@ export const HAZIAK = [
     temak: [['Megkérdezem, milyen itt dolgozni', 'Az első héten negyven levelet írtam át, mert rossz volt bennük a dátum. A másodikon kiderült, hogy az eredeti volt a jó. Azóta mindent kétszer nézek meg.'], ['Megkérdezem, mit olvas éppen', 'A csend árát, harmadszor. A közepétől mintha más írná. Mondtam is fent, de azt felelték, a gyakornok olvasson csendben.']],
     raszol: { fut: ['Hé, lassíts! Ha elesel, nekem kell kitöltenem róla a papírt.', 'Hová rohansz? A mosdó megvár, ígérem!'], tor: ['Hűha! Én nem láttam semmit. De a hangját azért hallottam.', 'Ne izgulj, az első héten én is összetörtem valamit. Csak az drágább volt.'], dob: ['Ne dobáld, légyszi! Utána én mászom be érte a fogas alá.'], lampa: ['Jaj, ne világíts a szemembe! Így is alig látok ki a kabátok közül.'], wc: ['Bocsi, a mosdóajtót becsuknád? Én itt kint dolgozom!', 'Az ajtó! Vannak dolgok, amiket egy gyakornoknak sem kell hallania.', 'Csukd be magad után, légyszi! Innen mindent hallani.'] },
     nem: 'Ezt nem tudom, én csak a kabátokat ismerem.' },
-  { id: 'takarito', nev: 'Kocsis Marika, takarító', rovid: 'Marikát az emeleti női mosdóban', szerep: 'MARIKA', cm: 157, sz: 'noimosdo', x: -3.2, z: -5.0, ir: 0, eszkoz: 'felmoso', ut: [[-3.2, -5.0], [-3.2, -3.75]], mozdulat: 'vallvon',
+  { id: 'takarito', nev: 'Kocsis Marika, takarító', rovid: 'Marikát az emeleti női mosdóban', szerep: 'MARIKA', cm: 157, sz: 'noimosdo', x: -3.3, z: -4.55, ir: 0, eszkoz: 'felmoso', ut: [[-3.3, -4.55], [-3.3, -3.75]], mozdulat: 'vallvon',
     koszon: 'Vigyázzon, még nedves lehet a kő! Keres valakit?', ujra: 'Na, mondja, drága!',
     rolam: 'Kocsis Marika, én tartom rendben az emeletet. Amit én egyszer elpakoltam, azt vakon is megtalálom. Pedig itt mindenki azt hiszi, magától lesz tiszta.',
     pentek: 'Pénteken negyed hatkor kiabáltak az igazgatónál, egy férfi meg egy nő. Bementem a mosdóba, és megvártam, amíg elcsendesedik. Az ilyet nem jó hallani.',
@@ -66,7 +66,7 @@ export const HAZIAK = [
     temak: [['Megkérdezem, ki kivel nem beszél', 'Mindenki beszél mindenkivel, csak nem arról. Emma az apjával a pénzről nem beszélt, Tibor Borival a sárgáról. Az ilyet én a teán hallom meg.'], ['Megkérdezem, hol vannak a kulcsok', 'A portán, a könyvben minden kulcsnak sora van. Ha a sor végén nincs dátum, akkor a kulcs még valakinek a zsebében lapul.']],
     raszol: { fut: ['Ne szaladj, forró a kávé! Meg mindjárt én is.', 'Itt bent sétálunk. Ezt tavaly körlevélben is megírtam.'], tor: ['Ezt most meggyászoljuk egy percig. Jó, letelt, hozhatod a seprűt.', 'Semmi baj, van rá űrlapom. Három példányban.'], dob: ['Ne dobálózz! A konyhában csak a teafilter repülhet.'], lampa: ['Vidd innen azt a lámpát, kérlek! Kihallgatni itt én szoktam.'] },
     nem: 'Erről nem ment át rajtam papír, tehát hivatalosan nem tudok róla.' },
-  { id: 'futo', nev: 'Deák Laci, karbantartó', rovid: 'Lacit a kazánházban', szerep: 'LACI', cm: 192, sz: 'kazanhaz', x: 12.2, z: 2.3, ir: -1.2, ut: [[12.2, 2.3], [10.5, 3.7], [10.5, 1.9]], mozdulat: 'bolint',
+  { id: 'futo', nev: 'Deák Laci, karbantartó', rovid: 'Lacit a kazánházban', szerep: 'LACI', cm: 192, sz: 'kazanhaz', x: 12.2, z: 2.3, ir: -1.2, jelenet: 'ujsag', mozdulat: 'bolint',
     koszon: 'Jó meleg van, mi? Ne nyúljon a piros kerekekhez, azok is melegek.', ujra: 'Még mindig itt? Itt legalább nem fázik.',
     rolam: 'Deák Laci, karbantartó. Kazán, csövek, lift, ajtók. Ami ebben a házban nyikorog, azt én már kétszer megolajoztam.',
     pentek: 'Pénteken délben beállítottam a kézirattárat tizenöt fokra, aztán hazamentem. Hétfőre odalent mindent por borított. Az oltógáz ilyen: egyszer nagyot fúj, utána csend.',
@@ -157,10 +157,28 @@ export const HAZIAK = [
     raszol: { fut: ['A lépcsőn ne szaladjon, kérem! Egy baleset elég volt ebben a házban.'], tor: ['Ez adásban is szépen szólt volna.'], dob: ['Itt ne dobálja! A lépcsőházban minden legurul a pincéig.'], lampa: ['Elég lesz holnap a rendőrségen, kérem, tegye le a lámpát!'] },
     nem: 'Ezt nem tudom biztosan, és most nem szeretnék találgatni.' }
 ];
-// A mosdókban lévő két vendég: külsősök, a nyomozáshoz nem tudnak mit mondani. jelenet: mit csinálnak, amikor a játékos rájuk nyit.
+// Akikre a játékos rányit: külsősök és kisegítők, a nyomozáshoz nem tudnak mit mondani. jelenet: mit csinálnak, amikor belép; rajta: amit meglepetésükben mondanak.
 export const ALKALMI = [
   { id: 'adam', nev: 'Halmi Ádám, könyvterjesztő', rovid: 'Ádámot a férfimosdóban', szerep: 'ÁDÁM', cm: 184, sz: 'vendegferfi', x: -10.5, z: 2.2, ir: 0, jelenet: 'futty', szolit: [], raszol: {},
     koszon: 'Bocsánat, azt hittem, egyedül vagyok. Ilyenkor szoktam fütyülni.', ujra: 'Ha zavarja a fütty, szóljon! Itt olyan szépen cseng.', rolam: 'Halmi Ádám, könyvterjesztő. Reggel viszem az első példányokat, addig várok.' },
   { id: 'petra', nev: 'Bódi Petra, sofőr', rovid: 'Petrát a női mosdóban', szerep: 'PETRA', cm: 172, sz: 'vendegnoi', x: -11.7, z: 3.56, ir: -Math.PI / 2, jelenet: 'lanc', szolit: [], raszol: {},
-    koszon: 'Már szabad. Húzza meg jó erősen a láncot, különben nem öblít!', ujra: 'Ez a lánc idősebb, mint mi ketten együtt.', rolam: 'Bódi Petra, sofőr vagyok. Hajnalban indulok a könyvekkel, ha elkészülnek.' }
+    koszon: 'Már szabad. Húzza meg jó erősen a láncot, különben nem öblít!', ujra: 'Ez a lánc idősebb, mint mi ketten együtt.', rolam: 'Bódi Petra, sofőr vagyok. Hajnalban indulok a könyvekkel, ha elkészülnek.' },
+  { id: 'bela', nev: 'Zsoldos Béla, éjjeliőr', rovid: 'Bélát a férfi vendégmosdóban', szerep: 'BÉLA', cm: 181, sz: 'vendegferfi', x: -13.9, z: 2.417, ir: -Math.PI / 2, jelenet: 'oblit', szolit: [], raszol: {},
+    koszon: 'Jó estét! Tizenkét órás műszak, két liter tea. Számolja ki!', ujra: 'Megint itt? Magának is sok volt a tea?', rolam: 'Zsoldos Béla, éjjeliőr. Én a szomszéd raktárt őrzöm, de ott befagyott a cső.' },
+  { id: 'dezi', nev: 'Csonka Dezi, üzemorvosi asszisztens', rovid: 'Dezit az emeleti női mosdóban', szerep: 'DEZI', cm: 169, sz: 'noimosdo', x: -2.8, z: -5.98, ir: Math.PI / 2, jelenet: 'oblit', szolit: [], raszol: {},
+    koszon: 'Szabad, tessék! És utána kézmosás, húsz másodperc. Számolni fogom.', ujra: 'Húsz másodperc. Nem tíz, húsz.', rolam: 'Csonka Dezi, üzemorvosi asszisztens. Hétfőnként vérnyomást mérek. Ma mindenkié magas.' },
+  { id: 'sanyi', nev: 'Bakó Sanyi, futár', rovid: 'Sanyit az emeleti férfimosdóban', szerep: 'SANYI', cm: 170, sz: 'ferfimosdo', x: -0.3, z: -9.575, ir: Math.PI / 2, jelenet: 'oblit', szolit: [], raszol: {},
+    koszon: 'Bocsi, csak egy perc volt! Jó, tíz. A csomag addig sem romlik meg.', ujra: 'Megyek már, csak ezt a szárítót várom ki.', rolam: 'Bakó Sanyi, futár. Egy aláírásra várok, és itt az egyetlen szék, ahol nem zavar senki.' },
+  { id: 'samuel', nev: 'Koller Samu, jogtanácsos', rovid: 'Samut az emeleti férfimosdóban', szerep: 'SAMU', cm: 189, sz: 'ferfimosdo', x: -0.08, z: -5.31, ir: Math.PI / 2, jelenet: 'piszoar', szolit: [], raszol: {}, rajta: 'Pillanat! Ilyenkor sem ügyfelet, sem tanút nem fogadok.',
+    koszon: 'Jó estét! Kezet majd kézmosás után fogunk.', ujra: 'Szerződést bárhol aláírok. Itt nem.', rolam: 'Koller Samu, jogtanácsos. Kisbetűvel élek. Nagybetűvel csak akkor, ha nagyon kell.' },
+  { id: 'ede', nev: 'Vad Ede, westernregény-író', rovid: 'Edét az első emeleti mosdóban', szerep: 'EDE', cm: 176, sz: 'emeletimosdo', x: 11.5, z: 1.6, ir: Math.PI / 2, jelenet: 'oblit', szolit: [], raszol: {},
+    koszon: 'Ez a mosdó kicsi kettőnknek. De én úgyis végeztem.', ujra: 'Nyugodtan, idegen. A törölköző a magáé.', rolam: 'Vad Ede, westernregényeket írok. Negyvenhárom kötet, és lovon még egyszer sem ültem.' },
+  { id: 'tarik', nev: 'Szabó Tarik, liftszerelő', rovid: 'Tarikot a pincei mosdóban', szerep: 'TARIK', cm: 183, sz: 'pincemosdo', x: 17.1, z: 3.1, ir: Math.PI / 2, jelenet: 'oblit', szolit: [], raszol: {},
+    koszon: 'Működik! Az öblítő, mármint. A teherlift az más kérdés.', ujra: 'Ha csöpög, az nem én voltam. Én csak liftet szerelek.', rolam: 'Szabó Tarik, liftszerelő. Reggel hívtak, hogy sürgős. Azóta egy csavart keresek.' },
+  { id: 'somi', nev: 'Nagy Somi, nyomdai rakodó', rovid: 'Somit a személyzeti öltözőben', szerep: 'SOMI', cm: 171, sz: 'dolgozoi', x: -6.6, z: -1.62, ir: Math.PI, jelenet: 'oltozik', szolit: [], raszol: {}, rajta: 'Jézusom! Jó, értem. Nem kellene az öltöző kellős közepén meztelenkednem.',
+    koszon: 'Most már nézhet, felöltöztem. Nagyjából.', ujra: 'Kopogni is lehet ám! Bár ajtót is csukhattam volna.', rolam: 'Nagy Somi, rakodó a nyomdában. Nappal papírt emelek, este bokszolok. Ezért a gatya.' },
+  { id: 'hari', nev: 'Gál Hari, könyvelő', rovid: 'Harit a teakonyhában', szerep: 'HARI', cm: 177, sz: 'teakonyha', x: -7.66, z: -1.38, ir: 0, jelenet: 'huto', szolit: [], raszol: {}, rajta: 'Én csak... a lámpát néztem. Hogy tényleg kialszik-e, ha becsukom.',
+    koszon: 'Nem az enyém volt. De nem volt rajta név, és ez itt jogalap.', ujra: 'Ha keresik a sonkát, ön engem nem látott.', rolam: 'Gál Hari, könyvelő. Minden tételt számon tartok. A hűtőt kivéve, az leltáron kívüli.' },
+  { id: 'arjun', nev: 'Benedek Arjun, rendszergazda', rovid: 'Arjunt a grafikán', szerep: 'ARJUN', cm: 174, sz: 'grafika', x: 7.25, z: -5.55, ir: Math.PI / 2, jelenet: 'jatszik', szolit: [], raszol: {}, rajta: 'Ez nem az, aminek látszik! Terheléspróba. Négy órája tart.',
+    koszon: 'A gép kifogástalan. Három életem maradt, és a hetedik pályán járok.', ujra: 'Ha Bori kérdezi, frissítettem a meghajtót.', rolam: 'Benedek Arjun, rendszergazda. Én vagyok az, aki megkérdezi, próbálta-e már újraindítani.' }
 ];

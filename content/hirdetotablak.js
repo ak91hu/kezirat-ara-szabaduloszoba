@@ -5,7 +5,7 @@ const T = (sz, fal, hol, cim, sorok, o = {}) => ({ sz, fal, hol, cim, sorok, ...
 export const TABLAK = [
   T('porta', 0, 2.55, 'Hirdetmények', [[['hazirend_vendegek.pdf', 0.5], ['vendegkartyak_rendje.pdf', 0.5], ['kulcskiadas_rendje.pdf', 0.5]], [['porta_szolgalat_jegyzet.pdf', 0.45], ['elveszett_ernyok.pdf', 0.54]]]),
   T('lepcso', 0, 7.2, 'Ma este a házban', [[['lepcsohaz_szamok.pdf', 0.45], ['ma_este_bent.pdf', 0.5], ['csopogo_radiator.pdf', 0.45]]], { szint: 4 }),
-  T('folyoso', 1, -1.98, 'Raktár', [[['ido_rajzszogek.pdf', 0.5], ['polc_figyelmeztetes.pdf', 0.5]]]),
+  T('folyoso', 2, -2.3, 'Raktár', [[['ido_rajzszogek.pdf', 0.5], ['polc_figyelmeztetes.pdf', 0.5]]]),
   T('nyomda', -1, -8.5, 'Műhelyrend', [[['szedo_abc.pdf', 0.5], ['kotesi_munkalap.pdf', 0.5], ['hengermosas.pdf', 0.45], ['nyomda_gepnaplo_2026_10.pdf', 0.45]]]),
   T('oltozo', 1, -3.33, '', [[['oltozo_talalt_ruha.pdf', 0.45]]]),
   T('sotetkamra', 1, -8.55, '', [[['elohivas_sorrend.pdf', 0.5]]]),
@@ -28,7 +28,10 @@ export const TABLAK = [
   T('ruhatar', 1, 5.58, '', [[['ruhatar_szabaly.pdf', 0.5]]]),
   T('vendegferfi', -1, 0.5, '', [[['marika_vegzett.pdf', 0.45]]]),
   T('targyalo', 0, -1.1, '', [[['targyalo_foglalas.pdf', 0.54], ['jubileum_forgatokonyv.pdf', 0.5]]]),
-  T('kazanhaz', 1, 5.1, 'Karbantartás', [[['ajtok_karbantartasa.pdf', 0.54], ['futesi_korok.pdf', 0.54], ['munkacipok.pdf', 0.5], ['kolcsonadott_szerszam.pdf', 0.54]]])
+  T('kazanhaz', 1, 5.1, 'Karbantartás', [[['ajtok_karbantartasa.pdf', 0.54], ['futesi_korok.pdf', 0.54], ['munkacipok.pdf', 0.5], ['kolcsonadott_szerszam.pdf', 0.54]]]),
+  T('dolgozoi', 1, -0.78, '', [[['oltozoszekrenyek.pdf', 0.54], ['oltozo_kerelem.pdf', 0.45]]]),
+  T('emeletimosdo', 0, 10.3, '', [[['emeleti_mosdo_lanc.pdf', 0.5]]]),
+  T('pincemosdo', 0, 15.95, '', [[['pincei_mosdo_naplo.pdf', 0.54]]])
 ];
 // A tábla mérete és a lapok helye a tábla közepéhez képest: u a fal mentén (szemből nézve jobbra), v fölfelé
 export function elrendez(t) {

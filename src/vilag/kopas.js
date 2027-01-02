@@ -10,7 +10,7 @@ const FAJTA = [
   [[0.3, 0.5, 0.95], 'ceramic_vase_01 ceramic_vase_02 ceramic_vase_03 ceramic_vase_04 antique_ceramic_vase_01 jug_01 ceramic_pot planter_pot_clay agyagfazek tagine pitetal keverotalak marble_bust_01 concrete_cat_statue horse_statue_01 tea_set_01']
 ];
 const TIPUS = new Map(FAJTA.flatMap(([e, l]) => l.split(' ').map(n => [n, e])));
-const SZOBA = { nyomda: 1.3, oltozo: 1.3, alagut: 1.45, sotetkamra: 1.2, kezirattar: 1.15, folyoso: 1.1, iroda: 0.75, porta: 0.85, ertekesites: 0.7, grafika: 0.7, teakonyha: 0.9, olvasoszoba: 0.8 };
+const SZOBA = { nyomda: 1.3, oltozo: 1.3, alagut: 1.45, sotetkamra: 1.2, kezirattar: 1.15, folyoso: 1.1, dolgozoi: 1.1, iroda: 0.75, porta: 0.85, ertekesites: 0.7, grafika: 0.7, teakonyha: 0.9, olvasoszoba: 0.8 };
 const vel = x => { const s = Math.sin(x * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 const kep = { value: null };
 function kopott(a, ero, meret, skala, mag) {

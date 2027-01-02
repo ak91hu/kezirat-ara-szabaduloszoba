@@ -153,7 +153,7 @@ Ha a `private/` mappa vagy egy titkosított elem változik, commit előtt futtas
 | `npm run hangok` | A beszéd elkészítése (`ELEVENLABS_API_KEY` kell hozzá) |
 | `npm run zajok` | A zene és a zörejek elkészítése (ugyanazzal a kulccsal) |
 
-Az üzemeltetői oldal helyben a `http://localhost:5173/uzemelteto` címen nyílik. A kulcsa az első indításkor készül, és a `.adatok/uzemelteto-kulcs.txt` fájlban van.
+Az üzemeltetői oldal helyben a `http://localhost:5173/uzemelteto` címen nyílik. Helyben a jelszava az első indításkor készül, és a `.adatok/uzemelteto-kulcs.txt` fájlban van. Az éles oldalon a repó `ADMIN_LOGIN` titka a jelszó; ha megváltozik, a következő telepítés élesíti.
 
 ## Renderelés
 
@@ -178,13 +178,14 @@ Minden feltöltött commit után a GitHub Actions magától kiteszi a játékot 
 | Más ág | Külön előnézeti cím |
 | Hibás build | Nincs telepítés, az előző változat marad |
 
-Az egységtesztek a telepítés után futnak: a hibájuk pirosra állítja a jelvényt, de nem tartja vissza a változatot. A böngészőtesztek kézzel indíthatók: *Actions → Bongeszotesztek*.
+Az egységtesztek a telepítés után futnak: a hibájuk pirosra állítja a jelvényt, de nem tartja vissza a változatot. A böngészőtesztek is minden feltöltés után lefutnak, több gépen párhuzamosan: *Actions → Bongeszotesztek*.
 
 ### Egyszeri beállítás
 
 1. Bejelentkezés: `gh auth login` és `npx wrangler login`.
 2. `bash tools/setup.sh`: létrehozza a Pages-projektet és a kulcsokat, és beállítja a GitHub- és Cloudflare-titkokat. A kulcsok másolata a `.env.local` fájlban marad, amely soha nem kerül a repóba.
 3. Egy Cloudflare API-token *Account, Cloudflare Pages, Edit* joggal, `CLOUDFLARE_API_TOKEN` néven a repó titkai közé (*Settings → Secrets and variables → Actions*).
+4. Az üzemeltetői oldal jelszava `ADMIN_LOGIN` néven ugyanott.
 
 A statisztika D1-adatbázisát a `wrangler.toml` köti az oldalhoz.
 

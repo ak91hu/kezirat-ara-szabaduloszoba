@@ -6,7 +6,7 @@ import { J, jatekosHely } from '../jatek.js';
 import * as G from './megjelenites.js';
 import { ajtok, fulkeajtok } from './ajtolap.js';
 import { hallgass, mond, szereplok } from './szereplok.js';
-export const MOSDOK = ['vendegferfi', 'vendegnoi', 'noimosdo', 'ferfimosdo'], FUTAS = 2.7; // m/s fölött futás
+export const MOSDOK = ['vendegferfi', 'vendegnoi', 'noimosdo', 'ferfimosdo', 'emeletimosdo', 'pincemosdo'], FUTAS = 2.7; // m/s fölött futás
 const SZUNET = { fut: 35, tor: 6, dob: 25, lampa: 40, wc: 12 }, MOZDULAT = { fut: 'mutat', tor: 'vallvon', dob: 'mutat', lampa: 'legy', wc: 'mutat' };
 const utolso = {}; let ora = 0, var_ = null, fut = 0, feny = 0, bent = 0, fulke = 0, szoltak = {}, hol = null, ex = null, ez = null;
 // A rászólás pár másodpercig vár a sorára; a törés fontosabb, mint a dobás, amelyik okozta.

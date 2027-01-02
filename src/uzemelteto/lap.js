@@ -11,7 +11,7 @@ const mikor = (t, most = adat?.most || Date.now()) => { const p = (most - t) / 6
 const ember = id => [...HAZIAK, ...ALKALMI].find(h => h.id === id)?.nev || id, szoba = id => SZOBAK[id] || id || '–', rejt = id => adat.nevek.rejt.find(r => r.id === id)?.nev || id, irat = f => adat.nevek.irat[f] || f;
 const sorrend = () => { const r = adat.nevek.rejt, s = adat.nevek.sor; return [...s, ...r.map(x => x.id).filter(x => !s.includes(x))]; };
 async function hiv(ut, be = {}) {
-  const r = await fetch('/api/uzemelteto/' + ut, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + kulcs }, body: JSON.stringify(be) }), j = await r.json().catch(() => ({}));
+  const r = await fetch('/api/uzemelteto/' + ut, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + encodeURIComponent(kulcs) }, body: JSON.stringify(be) }), j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.hiba || `A szerver ezt válaszolta: ${r.status}`), { kod: r.status }); return j;
 }
 const letolt = (nev, t, fajta) => { const a = $('a'), u = URL.createObjectURL(new Blob([t], { type: fajta })); a.href = u; a.download = nev; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
@@ -26,13 +26,13 @@ const idosav = (o, nev) => Object.entries(o || {}).filter(([, v]) => v >= 0.5).s
 
 // ---- Belépés
 function belepes(hiba) {
-  const f = $('form', 'belepo'), i = $('input'), c = $('label', '', 'Üzemeltetői kulcs'), b = $('button', '', 'Belépek'); i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.id = 'kulcs'; c.htmlFor = 'kulcs';
-  f.append($('h1', '', 'A kézirat ára'), $('p', '', 'A játékosok statisztikája'), c, i, b); if (hiba) { const p = $('p', 'hiba', hiba); p.setAttribute('role', 'alert'); f.append(p); } f.append($('p', 'halk', 'Saját gépen a kulcs a játék mappájában van: .adatok/uzemelteto-kulcs.txt'));
+  const f = $('form', 'belepo'), i = $('input'), c = $('label', '', 'Jelszó'), b = $('button', '', 'Belépek'); i.type = 'password'; i.autocomplete = 'current-password'; i.required = true; i.id = 'kulcs'; c.htmlFor = 'kulcs';
+  f.append($('h1', '', 'A kézirat ára'), $('p', '', 'A játékosok statisztikája'), c, i, b); if (hiba) { const p = $('p', 'hiba', hiba); p.setAttribute('role', 'alert'); f.append(p); } f.append($('p', 'halk', ['localhost', '127.0.0.1'].includes(location.hostname) ? 'Saját gépen a jelszó a játék mappájában van: .adatok/uzemelteto-kulcs.txt' : 'A jelszó a GitHub-tároló ADMIN_LOGIN titka. Ha átírod, a következő telepítés után él.'));
   f.onsubmit = e => { e.preventDefault(); kulcs = i.value.trim(); betolt(); }; lap.replaceChildren(f); i.focus();
 }
 async function betolt(csendes) {
   if (!kulcs) return belepes(); const n = ++sorsz;
-  try { const a = await hiv('lista'); if (n !== sorsz) return; adat = a; sessionStorage.setItem(KULCS, kulcs); } catch (e) { if (csendes && e.kod !== 401) return; if (e.kod === 401) { sessionStorage.removeItem(KULCS); kulcs = ''; } return belepes(e.kod === 401 ? 'Ez a kulcs nem jó.' : e.kod ? e.message : 'Nem érem el a szervert.'); }
+  try { const a = await hiv('lista'); if (n !== sorsz) return; adat = a; sessionStorage.setItem(KULCS, kulcs); } catch (e) { if (csendes && e.kod !== 401) return; if (e.kod === 401) { sessionStorage.removeItem(KULCS); kulcs = ''; } return belepes(e.kod === 401 ? 'Ez a jelszó nem jó.' : e.kod ? e.message : 'Nem érem el a szervert.'); }
   if (!csendes) ut(); else if (!location.hash) attekintes(true);
 }
 const ut = () => { const az = location.hash.match(/^#jatekos=([a-z0-9]+)$/)?.[1]; if (!adat) return betolt(); if (az) jatekos(az); else attekintes(); };
@@ -75,7 +75,7 @@ function naplo(e) {
   const d = $('div', 'naplo'), al = alkalmak(e); al.slice(0, 60).forEach((l, i) => { const t = $('details'), o = $('ol'), s = $('summary', '', `${datum(l[0][0])}, ${tartam((l.at(-1)[0] - l[0][0]) / 1000)}, ${l.length} esemény`); t.open = !i; const tolt = () => { if (!o.childElementCount) for (const [q, mi, mit] of l) { const li = $('li', mi === 'valasz' ? (bontas(mit)[1] === '1' ? 'jo' : 'rossz') : mi === 'vege' ? 'jo' : ''), w = new Date(q); li.append($('time', '', `${ket(w.getHours())}:${ket(w.getMinutes())}:${ket(w.getSeconds())}`), $('span', '', (MIT[mi] || (() => `${mi} ${mit}`))(mit))); o.append(li); } }; t.ontoggle = tolt; if (!i) tolt(); t.append(s, o); d.append(t); }); return d;
 }
 async function jatekos(az) {
-  const n = ++sorsz; let r; try { r = await hiv('jatekos', { az }); } catch (e) { if (n !== sorsz) return; if (e.kod === 401) { kulcs = ''; return belepes('Ez a kulcs nem jó.'); } const v = $('a', 'vissza', 'Vissza a játékosokhoz'); v.href = '#'; return lap.replaceChildren(v, $('p', 'ures', e.kod ? e.message : 'Nem érem el a szervert.')); }
+  const n = ++sorsz; let r; try { r = await hiv('jatekos', { az }); } catch (e) { if (n !== sorsz) return; if (e.kod === 401) { kulcs = ''; return belepes('Ez a jelszó nem jó.'); } const v = $('a', 'vissza', 'Vissza a játékosokhoz'); v.href = '#'; return lap.replaceChildren(v, $('p', 'ures', e.kod ? e.message : 'Nem érem el a szervert.')); }
   if (n !== sorsz) return; adat.most = r.most; const { jatekos: j, s, esemenyek } = r, t = s.o.mind || {}, d = t.db || {}, ido = t.ido || {}, ki = []; document.title = `${nevOf(j)} · A kézirat ára`;
   const v = $('a', 'vissza', 'Vissza a játékosokhoz'), fej = $('header'), gk = $('div', 'gombok'); v.href = '#'; fej.append($('h1', '', nevOf(j)), $('p', 'halk', [`${j.sorszam}. játékos`, j.nev && j.nev !== nevOf(j) ? `beceneve ${j.nev}` : '', mikor(j.utolso)].filter(Boolean).join(' · ')));
   const torol = gomb('Törlöm az adatait', async () => { if (torol.dataset.biztos) { try { await hiv('torol', { az }); adat = null; history.replaceState(null, '', location.pathname); betolt(); } catch (e) { hib.textContent = e.message; } return; } torol.dataset.biztos = 1; torol.textContent = 'Biztosan törlöm, végleg'; setTimeout(() => { delete torol.dataset.biztos; torol.textContent = 'Törlöm az adatait'; }, 5000); }, 'veszely'), hib = $('p', 'hiba'); hib.setAttribute('role', 'status');

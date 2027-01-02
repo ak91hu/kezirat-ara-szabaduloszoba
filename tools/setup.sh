@@ -12,9 +12,9 @@ touch "$ENV_FILE"; set -a; . "./$ENV_FILE"; set +a
 kulcs() { # nev hossz: csak akkor keszit ujat, ha meg nincs
   [ -n "${!1:-}" ] || { printf -v "$1" '%s' "$(openssl rand -hex "$2")"; printf '%s=%s\n' "$1" "${!1}" >>"$ENV_FILE"; }
 }
-kulcs SPOILER_KEY 32; kulcs STATE_SIGNING_KEY 32; kulcs UZEMELTETO_KULCS 18
+kulcs SPOILER_KEY 32; kulcs STATE_SIGNING_KEY 32 # az üzemeltetői jelszót a telepítés az ADMIN_LOGIN titokból állítja be
 wr pages project list 2>/dev/null | grep " $PROJECT " >/dev/null || wr pages project create "$PROJECT" --production-branch=main
-for k in production preview; do for n in STATE_SIGNING_KEY UZEMELTETO_KULCS; do
+for k in production preview; do for n in STATE_SIGNING_KEY; do
   printf '%s' "${!n}" | wr pages secret put "$n" --project-name "$PROJECT" --env "$k"
 done; done
 ID="${CLOUDFLARE_ACCOUNT_ID:-$(wr whoami 2>/dev/null | grep -oE '[0-9a-f]{32}' | sed -n 1p)}"; [ -n "$ID" ] || fail "nincs Cloudflare-bejelentkezes (npx wrangler login)"

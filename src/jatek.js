@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { A, ment, jel, van, kuld, erint, felvesz, fajl, nalam } from './rendszer/allapot.js';
 import * as H from './rendszer/hang.js';
 import * as G from './vilag/megjelenites.js';
-import { epulet, talaj, ajtok, esoIdo } from './vilag/epulet.js';
+import { epulet, talaj, ajtok } from './vilag/epulet.js';
+import { esoIdo } from './vilag/idojaras.js';
 import { R0, VAST, ajtoLep, akadalyok, egySzint, kilincsLep, lap, lapok, lapUtban, pontTav, szog } from './vilag/ajtolap.js';
 import { targyak } from './vilag/butor.js';
 import { iratMesh, kepes, kepKesz, simaSzoveg } from './vilag/irat.js';
@@ -27,10 +28,10 @@ const HATTEREK = {
   porta: { csarnok: 0.2, eso: 0.3, varos: 0.1, ora: 0.2 }, lepcso: { csarnok: 0.24, eso: 0.18, varos: 0.08 }, folyoso: { csarnok: 0.16, neon: 0.05, zug: 0.08, csovek: 0.1, eso: 0.05 }, nyomda: { zug: 0.16, pince: 0.12, neon: 0.04, eso: 0.08 }, oltozo: { pince: 0.18, csovek: 0.14 }, sotetkamra: { pince: 0.16, csovek: 0.16 },
   szerkesztoseg: { iroda: 0.24, eso: 0.26, varos: 0.1 }, hangszoba: { studio: 0.24, zug: 0.05 }, targyalo: { eso: 0.2, varos: 0.14, csovek: 0.08, ora: 0.1 }, iroda: { eso: 0.26, varos: 0.12, csovek: 0.07, ora: 0.16 }, kezirattar: { pince: 0.22, zug: 0.16, neon: 0.04 }, alagut: { pince: 0.3, zug: 0.14 }, kazanhaz: { kazan: 0.3, zug: 0.12, neon: 0.03 },
   emelet: { csarnok: 0.14, csovek: 0.14, eso: 0.1 }, ertekesites: { iroda: 0.24, eso: 0.22, varos: 0.1, ora: 0.12 }, grafika: { iroda: 0.26, eso: 0.22, varos: 0.1 }, teakonyha: { huto: 0.2, csovek: 0.1, eso: 0.14 }, olvasoszoba: { eso: 0.2, varos: 0.08, szel: 0.12, ora: 0.1 }, ruhatar: { eso: 0.22, csarnok: 0.12, varos: 0.1 }, konyvkoteszet: { eso: 0.2, varos: 0.1, csovek: 0.1, ora: 0.12 },
-  noimosdo: { csempe: 0.24, csovek: 0.1 }, ferfimosdo: { csempe: 0.24, csovek: 0.1 }, vendegnoi: { csempe: 0.24, csovek: 0.1, neon: 0.03 }, vendegferfi: { csempe: 0.24, csovek: 0.1, neon: 0.03 }
+  noimosdo: { csempe: 0.24, csovek: 0.1 }, ferfimosdo: { csempe: 0.24, csovek: 0.1 }, vendegnoi: { csempe: 0.24, csovek: 0.1, neon: 0.03 }, vendegferfi: { csempe: 0.24, csovek: 0.1, neon: 0.03 }, emeletimosdo: { csempe: 0.24, csovek: 0.1 }, pincemosdo: { csempe: 0.2, csovek: 0.12, kazan: 0.08 }, dolgozoi: { csarnok: 0.14, neon: 0.05, csovek: 0.1, zug: 0.06 }
 };
 // A lépés hangja a padlótól függ; a ház lakóié is.
-const PADLO = { szerkesztoseg: 'fa', iroda: 'fa', hangszoba: 'fa', porta: 'ko', lepcso: 'ko', noimosdo: 'csempe', ferfimosdo: 'csempe', teakonyha: 'csempe', olvasoszoba: 'fa', emelet: 'szonyeg', ertekesites: 'fa', grafika: 'fa', ruhatar: 'ko', vendegnoi: 'csempe', vendegferfi: 'csempe', targyalo: 'fa', konyvkoteszet: 'fa' };
+const PADLO = { szerkesztoseg: 'fa', iroda: 'fa', hangszoba: 'fa', porta: 'ko', lepcso: 'ko', noimosdo: 'csempe', ferfimosdo: 'csempe', teakonyha: 'csempe', olvasoszoba: 'fa', emelet: 'szonyeg', ertekesites: 'fa', grafika: 'fa', ruhatar: 'ko', vendegnoi: 'csempe', vendegferfi: 'csempe', targyalo: 'fa', konyvkoteszet: 'fa', emeletimosdo: 'csempe', pincemosdo: 'csempe', dolgozoi: 'beton' };
 export const lepesHang = id => 'lepes_' + (PADLO[id] || 'beton');
 function szobaBe(s) {
   if (J.sz === s) return; J.sz = s; if (!J.vak) G.kornyezetBe(s); jel('be:' + s.id); kuld('szoba', s.id);

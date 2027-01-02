@@ -22,7 +22,16 @@ export const MOZGASOK = {
   andras: { sz: 106, lab: 0.96, kar: [0.65, 0.8], csipo: 0.55, torzs: 0.6, dol: 5, fej: -1, allas: ['un', 'sem'], a: 1.12, besz: ['legy', 'vallvon', 'mutat'], g: 0.9, sz2: 1.1 },
   adam: { szemuveg: true, sz: 97, lab: 0.95, kar: [0.85, 0.8], csipo: 0.6, torzs: 0.55, dol: -1, fej: 2.5, allas: ['un', 'all', 'sem'], a: 1.02, besz: ['vallvon', 'legy', 'bolint'], g: 0.9, sz2: 2 },
   petra: { sz: 103, lab: 0.93, kar: [0.7, 0.75], csipo: 0.75, torzs: 0.6, dol: 0, fej: -2, allas: ['all', 'un'], a: 0.97, besz: ['legy', 'bolint', 'mutat'], g: 0.85, sz2: 2.1 },
-  mori: { sz: 82, lab: 0.72, kar: [0.4, 0.55], csipo: 0.5, torzs: 0.42, dol: 5, fej: -1.5, allas: ['all', 'var'], a: 0.8, besz: ['bolint', 'kosz', 'mutat'], g: 0.6, sz2: 3.7, kez: 'elol' }
+  mori: { sz: 82, lab: 0.72, kar: [0.4, 0.55], csipo: 0.5, torzs: 0.42, dol: 5, fej: -1.5, allas: ['all', 'var'], a: 0.8, besz: ['bolint', 'kosz', 'mutat'], g: 0.6, sz2: 3.7, kez: 'elol' },
+  bela: { sz: 87, lab: 0.9, kar: [0.6, 0.65], csipo: 0.55, torzs: 0.5, dol: 2, fej: 1.5, allas: ['all', 'un'], a: 0.84, besz: ['bolint', 'vallvon'], g: 0.75, sz2: 3.1 },
+  dezi: { sz: 105, lab: 0.87, kar: [0.55, 0.65], csipo: 0.7, torzs: 0.5, dol: -1, fej: -1, allas: ['var', 'all'], a: 1, besz: ['mutat', 'bolint', 'legy'], g: 0.85, sz2: 2 },
+  sanyi: { sz: 114, lab: 0.91, kar: [0.9, 0.85], csipo: 0.6, torzs: 0.7, dol: 3, fej: -2.5, allas: ['un', 'sem'], a: 1.08, besz: ['vallvon', 'beszel'], g: 0.95, sz2: 1.5 },
+  samuel: { sz: 90, lab: 1.01, kar: [0.55, 0.6], csipo: 0.5, torzs: 0.45, dol: -2, fej: 0, allas: ['all', 'var'], a: 0.86, besz: ['legy', 'bolint', 'kosz'], g: 0.75, sz2: 2.9 },
+  ede: { sz: 85, lab: 0.95, kar: [0.75, 0.6], csipo: 0.65, torzs: 0.55, dol: -2, fej: 3.5, allas: ['un', 'all'], a: 0.85, besz: ['bolint', 'mutat'], g: 0.8, sz2: 3.3 },
+  tarik: { sz: 99, lab: 0.97, kar: [0.85, 0.9], csipo: 0.6, torzs: 0.65, dol: 1, fej: -0.5, allas: ['sem', 'un'], a: 0.98, besz: ['beszel', 'vallvon', 'bolint'], g: 0.95, sz2: 1.9 },
+  somi: { sz: 109, lab: 0.93, kar: [0.95, 0.95], csipo: 0.65, torzs: 0.75, dol: 2, fej: 0.5, allas: ['all', 'sem'], a: 1.06, besz: ['vallvon', 'kosz', 'beszel'], g: 1, sz2: 1.6 },
+  hari: { sz: 101, lab: 0.89, kar: [0.6, 0.7], csipo: 0.55, torzs: 0.5, dol: 2, fej: -1.5, allas: ['var', 'sem'], a: 1.03, besz: ['legy', 'vallvon'], g: 0.85, sz2: 1.8 },
+  arjun: { sz: 107, lab: 0.9, kar: [0.7, 0.65], csipo: 0.55, torzs: 0.6, dol: 4, fej: 2, allas: ['sem', 'un'], a: 1.07, besz: ['vallvon', 'mutat', 'legy'], g: 0.9, sz2: 1.4 }
 };
 export const felso = nev => /^(Neck|Head|(Left|Right)(Shoulder|Arm|ForeArm|Hand))/.test(nev);
 const reszAranya = (c, p) => { const o = /^Left/.test(c) ? 0 : 1; return /Shoulder|Arm|Hand/.test(c) ? p.kar?.[o] ?? 1 : /UpLeg|Leg|Foot|Toe/.test(c) ? p.lab ?? 1 : /Hips/.test(c) ? p.csipo ?? 1 : /Spine/.test(c) ? p.torzs ?? 1 : 1; };

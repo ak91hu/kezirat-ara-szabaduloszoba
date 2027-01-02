@@ -25,6 +25,15 @@ export const SZEREPEK = {
   ANDRÁS: { hang: 'rlxsbADLInnFyRAXDQLB', nev: 'Andris', nem: 'férfi', jel: '[nervous] [quietly]' },
   ÁDÁM: { hang: 'cL7lId6C9ToC4Az5UejM', nev: 'Ádám (érett férfi)', nem: 'férfi', jel: '[cheerful]' },
   PETRA: { hang: 'd8V0HTGFaSP4jZw6liiZ', nev: 'Petra (nő)', nem: 'női', jel: '[amused]' },
+  BÉLA: { hang: 'eMZxrGnO78duaNBd3ev2', nev: 'Szucsi (mély férfi)', nem: 'férfi', jel: '[calm] [dry humor]' },
+  DEZI: { hang: '6nzWVLaMJ6ggJVvvtJdE', nev: 'Vica', nem: 'női', jel: '[mock serious] [friendly]' },
+  SANYI: { hang: 'FjP9B4mLkNfFrNuqoeIk', nev: 'V. Balu', nem: 'férfi', jel: '[casual] [quickly]' },
+  SAMU: { hang: 'A9fIUjJSvi6o6ft9W7Eh', nev: 'Erik', nem: 'férfi', jel: '[deadpan] [calm]' },
+  EDE: { hang: 'zqSgQYLgidMI4Wt9Eiri', nev: 'Miklós', nem: 'férfi', jel: '[deadpan] [slowly]' },
+  TARIK: { hang: 'EDFPnOFl5aCWNcPPmPVK', nev: 'Attila B.', nem: 'férfi', jel: '[relaxed] [friendly]' },
+  SOMI: { hang: '4MgLBXp5i4cywChD7d23', nev: 'Botond', nem: 'férfi', jel: '[embarrassed] [chuckles]' },
+  HARI: { hang: 'KvE92net2AEvSundntNp', nev: 'David', nem: 'férfi', jel: '[guilty] [quickly]' },
+  ARJUN: { hang: 'bR5q7kmoRqfc9k9PnpVd', nev: 'Martin (fiatal férfi)', nem: 'férfi', jel: '[nervous] [quickly]' },
   NACUKO: { hang: 'HVpUSspMQKnPdcdP8POY', nev: 'Nacuko (idős nő)', nem: 'női', jel: '[calm] [quiet amusement]' },
   INFO: { hang: '3w3wekuD5gl2p2VY6XPZ', nev: 'Noémi', nem: 'női', jel: '[polite]' }
 };

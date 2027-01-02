@@ -1,7 +1,7 @@
 // A porta gépének saját adatai. Ami a nyomozáshoz tartozik, az az iratokban van; itt a ház hétköznapja látszik.
 import { ALKALMI, HAZIAK } from './szereplok.js'; import { SZOBAK } from './beallitas.js';
 export const MA = '2026.10.19.', PENTEK = '2026.10.16.';
-const ERKEZES = { portas: '15:00', takarito: '15:10', futo: '15:25', judit: '15:40', iren: '16:20', tibor: '16:35', bori: '17:05', hangmester: '17:30', gyakornok: '18:10', amina: '16:05', kristof: '16:45', sara: '17:15', zoltan: '17:50', dorka: '18:25', rita: '17:20', andras: '18:50', adam: '19:05', petra: '19:10', mori: '16:30' };
+const ERKEZES = { portas: '15:00', takarito: '15:10', futo: '15:25', judit: '15:40', iren: '16:20', tibor: '16:35', bori: '17:05', hangmester: '17:30', gyakornok: '18:10', amina: '16:05', kristof: '16:45', sara: '17:15', zoltan: '17:50', dorka: '18:25', rita: '17:20', andras: '18:50', adam: '19:05', petra: '19:10', mori: '16:30', bela: '18:35', dezi: '15:50', sanyi: '19:25', samuel: '17:40', ede: '18:15', tarik: '15:55', somi: '18:00', hari: '16:10', arjun: '15:20' };
 export const BENT = [...HAZIAK, ...ALKALMI].map(h => { const [nev, szerep] = h.nev.split(', '); return [nev, szerep, h.jaro ? 'a házat járja' : SZOBAK[h.sz], ERKEZES[h.id]]; }).sort((a, b) => a[3].localeCompare(b[3]));
 export const MAI_NAPLO = [...BENT.map(([nev, , , ido]) => [ido, nev, 'Be']), ['20:05', 'Külső korrektor', 'Be']];
 export const UZENOFAL = [
