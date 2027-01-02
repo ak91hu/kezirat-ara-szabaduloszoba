@@ -123,7 +123,9 @@ const halkit = b => { const z = zenek[szoloZene]; if (z) z.g.gain.setTargetAtTim
 const minta = {}, elozoMinta = {}; let mintaKesz = Promise.resolve();
 const dekod = n => letoltve(`/assets/zaj/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)); let hangDb = {};
 // A folyamatos alapzaj és a ritka nesz csak akkor töltődik be, amikor megszólal; a többi előre, hogy azonnal szóljon.
-function mintakBe() { mintaKesz = letoltve('/assets/zaj/jegyzek.json').then(r => r.json()).then(j => { hangDb = j; return Promise.all(Object.entries(j).filter(([n]) => !n.startsWith('h_') && !RITKA.has(n)).flatMap(([n, db]) => Array.from({ length: db }, (_, i) => dekod(`${n}_${i + 1}`).then(b => { (minta[n] ||= []).push(b); }).catch(() => {})))); }).catch(() => {}); }
+function mintakBe() { mintaKesz = letoltve('/assets/zaj/jegyzek.json').then(r => r.json()).then(j => { hangDb = j; const sor = Object.entries(j).filter(([n]) => !n.startsWith('h_') && !RITKA.has(n)).flatMap(([n, db]) => Array.from({ length: db }, (_, i) => [i, n])).sort((a, b) => a[0] - b[0]);
+  // Egyszerre nyolc letöltés: több száz párhuzamos kérést a böngésző elutasít, a várakozó kérések ideje pedig lejár. Elöl minden hang első változata jön.
+  const visz = async () => { for (let x; (x = sor.shift());) await dekod(`${x[1]}_${x[0] + 1}`).then(b => { (minta[x[1]] ||= []).push(b); }).catch(() => {}); }; return Promise.all(Array.from({ length: 8 }, visz)); }).catch(() => {}); }
 function szolj(n, o, t, seb = 1, szor = 0.05) {
   const l = minta[n]; if (!l?.length) return false; let i = Math.random() * l.length | 0; if (l.length > 1 && i === elozoMinta[n]) i = (i + 1) % l.length; elozoMinta[n] = i;
   const s = ctx.createBufferSource(); s.buffer = l[i]; s.playbackRate.value = seb * (1 - szor + Math.random() * 2 * szor); s.connect(o); s.start(t); return s;
