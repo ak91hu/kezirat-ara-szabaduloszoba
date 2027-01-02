@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { kezel, csomag } from '../../functions/_mag.js';
+const K = 'teszt-kulcs';
+test('üres játék: nincs késői tartalom', async () => { const r = await kezel('allapot', {}, K); assert.deepEqual(r.megoldva, []); assert.equal(r.csomag.fajlok.length + r.csomag.parbeszedek.length + Object.keys(r.csomag.szovegek).length + Object.keys(r.csomag.hangok).length, 0); });
+test('a sorrend nem ugorható át', async () => { assert.equal((await kezel('ellenoriz', { feladat: 'kezi-szedes', valasz: {} }, K)).zarva, true); });
+test('rossz válasz nem visz tovább', async () => { const r = await kezel('ellenoriz', { feladat: 'lecsuszott-szam', valasz: { ev: 1 } }, K); assert.equal(r.ok, false); assert.equal(r.token, undefined); });
+test('hamisított állapot nem fogadható el', async () => { const h = Buffer.from(JSON.stringify(['kezi-szedes'])).toString('base64') + '.aaaa'; const r = await kezel('allapot', { token: h }, K); assert.deepEqual(r.megoldva, []); });
+test('megoldást és befejezést csak megnyílt feladathoz ad', async () => { assert.equal((await kezel('megoldas', { feladat: 'kezi-szedes' }, K)).szoveg, null); assert.equal((await kezel('befejezes', { melyik: 'masodik' }, K)).befejezes, null); });
+test('jó válasz aláírt állapotot ad', async () => { const r = await kezel('ellenoriz', { feladat: 'lecsuszott-szam', valasz: { ev: 1996 } }, K); assert.equal(r.ok, true); assert.deepEqual((await kezel('allapot', { token: r.token }, K)).megoldva, ['lecsuszott-szam']); assert.deepEqual((await kezel('allapot', { token: r.token }, 'más kulcs')).megoldva, []); });
+test('ismeretlen kérés nem okoz hibát', async () => { assert.equal(await kezel('nincs', {}, K), null); assert.ok(csomag([])); });

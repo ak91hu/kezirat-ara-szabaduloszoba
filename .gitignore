@@ -1,0 +1,28 @@
+.adatok/
+private/
+.env*
+node_modules/
+dist/
+.wrangler/
+functions/_titkos.js
+public/assets/
+test-results/
+playwright-report/
+*.log
+# Local secrets written by `elevenlabs onboard`
+/.env
+# A koncepció a megoldást is leírja: csak a titkosított csomagban megy ki
+*.pdf
+# Külső skillek: a skills-lock.json alapján visszatölthetők
+.agents/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/elethu-magyar-hang/
+!.claude/skills/eszkoztar/
+!.claude/skills/feladatkiiras/
+!.claude/skills/mozgas-biomechanika/
+!.claude/skills/mozgasreferencia/
+!.claude/skills/nem-sablonos-felulet/
+!.claude/skills/valosaghu-latvany/
+tools/render/_x.txt

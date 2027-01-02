@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Arcpróba</title><style>body{margin:0;background:#777}</style>
+<script type="module">
+// Közeli arcképek a szereplőkről az egész ház betöltése nélkül. ?ki=a,b&nyers=1 (nyers: az arc.js árnyalója nélkül)
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { arc } from '/src/vilag/arc.js';
+const P = new URLSearchParams(location.search), ki = P.get('ki').split(','), A = +(P.get('a') || 300), ALL = P.get("all") ? JSON.parse(P.get("all")) : [[0, 0, 0], [0, 0, 0.6], [1, 0, 0], [0, 1, 0]], gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(ki.length * A, ALL.length * A); document.body.append(R.domElement); R.autoClear = false; R.setClearColor(0x6b5a48); R.clear(); R.toneMapping = THREE.ACESFilmicToneMapping; R.setScissorTest(true);
+for (const [i, k] of ki.entries()) {
+  const g = (await gl.loadAsync(P.get('ut') ? `${P.get('ut')}/${k}.glb` : `/assets/szereplo/${k}.glb`)).scene, s = new THREE.Scene(), l = new THREE.DirectionalLight(0xffe2bd, 2.2); let u; l.position.set(-1.2, 3, 2); s.add(g, l, new THREE.HemisphereLight(0xfff0dd, 0x6b5a48, 0.9)); g.traverse(x => { if (x.isMesh) { x.frustumCulled = false; if (P.get('nyers')) x.material.metalness = 0; else u = arc(x, k); } });
+  while (u && !u.arB.value.image) await new Promise(r => setTimeout(r, 50)); g.updateMatrixWorld(true); const f = (g.getObjectByName('Head') || g.getObjectByName('mixamorigHead')).getWorldPosition(new THREE.Vector3());
+  ALL.forEach(([pisl, szaj, f_], j) => { if (u) { u.pisl.value = pisl; u.szaj.value = szaj; } const c = new THREE.PerspectiveCamera(22, 1, 0.01, 10); c.position.set(Math.sin(f_) * 0.85, f.y + 0.07, f.z + Math.cos(f_) * 0.85); c.lookAt(f.x, f.y + 0.06, f.z + 0.03); const y = (ALL.length - 1 - j) * A; R.setViewport(i * A, y, A, A); R.setScissor(i * A, y, A, A); R.render(s, c); });
+  s.traverse(x => { x.geometry?.dispose(); x.material?.map?.dispose(); x.material?.normalMap?.dispose(); });
+}
+document.title = 'KESZ';
+</script>

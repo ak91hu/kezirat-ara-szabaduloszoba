@@ -1,0 +1,7 @@
+// Mennyi memóriát foglal a böngésző a betöltés egyes szakaszai után?
+import { chromium } from '@playwright/test'; import { execFileSync } from 'node:child_process';
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--headless=new', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage({ viewport: { width: 1440, height: 810 } });
+const mer = n => console.log(n.padEnd(22), execFileSync('powershell', ['-NoProfile', '-c', "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | ? { $_.CommandLine -match 'chromium-1259' -and $_.CommandLine -match '--type=(gpu-process|renderer)' } | % { $t = [regex]::Match($_.CommandLine,'--type=([a-z-]+)').Groups[1].Value; $t + ' ' + [int]($_.PrivatePageCount/1MB) }"]).toString().replace(/\r?\n/g, '  '));
+mer('üres'); await p.goto(process.env.URL || 'http://localhost:5173/'); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 60000, polling: 100 }); await p.evaluate(() => { const { J } = window.__jatek; window.h = J.hatter; J.hatter = []; J.vak = 1; }); mer('betöltve');
+const n = await p.evaluate(() => window.h.length); await p.evaluate(() => { for (let i = 0; i < 10; i++) window.h.shift()?.(); }); mer('szobák fénye'); await p.evaluate(() => { while (window.h.length) window.h.shift()(); }); mer(`${n} háttérmunka`); await p.waitForTimeout(3000); mer('nyugalomban');
+await b.close();

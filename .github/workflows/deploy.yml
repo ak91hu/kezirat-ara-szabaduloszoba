@@ -1,0 +1,48 @@
+name: Teszt es telepites
+on:
+  push:
+    branches: ['**']
+  workflow_run:
+    workflows: [Render]
+    types: [completed]
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Titkositott adatok kibontasa
+        env:
+          SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
+        run: bash tools/private/unpack.sh
+      - name: Kesz jatekelemek letoltese
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
+        run: bash tools/render/fetch-assets.sh public/assets
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:assets
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Teljes ellenorzes
+        run: node --test private/tests/titkos.test.mjs > /dev/null
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=kezirat-ara --branch=${{ github.ref_name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

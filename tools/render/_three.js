@@ -1,0 +1,1 @@
+import * as THREE from 'three'; export { THREE }; export { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; export * from '../../src/vilag/kezek.js'; export { M, anyagokBe as anyagok } from '../../src/vilag/anyagok.js';

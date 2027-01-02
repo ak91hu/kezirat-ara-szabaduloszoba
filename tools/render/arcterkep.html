@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Arctérkép</title><style>body{margin:0;background:#777}</style>
+<script type="module">
+// Csukott szemek és szájvonal minden szereplőnek, a saját bőréből kiszámolva. Futtatja: tools/render/arcterkep.mjs
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { ARC } from '/src/vilag/arc.js';
+const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), N = 600, FEL = 0.075, PX = N / (2 * FEL), R = new THREE.WebGLRenderer({ preserveDrawingBuffer: true }); R.setSize(N, N); R.outputColorSpace = THREE.LinearSRGBColorSpace;
+const W = 0.046, H = 0.03, TW = 256, TH = 84, l = Object.keys(ARC), ki = document.createElement('canvas'); ki.width = TW * 2; ki.height = TH * l.length; const kq = ki.getContext('2d'), adat = {}; document.body.append(ki);
+const kepe = (s, c) => { R.render(s, c); const v = document.createElement('canvas'); v.width = v.height = N; const q = v.getContext('2d', { willReadFrequently: true }); q.drawImage(R.domElement, 0, 0); return q.getImageData(0, 0, N, N).data; };
+for (const [sor, k] of l.entries()) {
+  const [o, s, sz] = ARC[k], g = (await gl.loadAsync(`/assets/szereplo/${k}.glb`)).scene, sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-FEL, FEL, FEL, -FEL, 0.5, 1.2); sc.add(g); cam.position.set(o[0], o[1], o[2] + 0.6); sc.background = new THREE.Color(0);
+  let tex; g.traverse(x => { if (x.isMesh) { x.frustumCulled = false; tex = x.material.map; tex.colorSpace = THREE.NoColorSpace; x.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); } }); const C = kepe(sc, cam); const mm = new THREE.ShaderMaterial({ vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying float d; void main() {\n#include <skinbase_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 p = modelViewMatrix * vec4(transformed, 1.0); d = -p.z - 0.6; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying float d; void main() { gl_FragColor = vec4(vec3(clamp(d * 5.0 + 0.5, 0.0, 1.0)), 1.0); }' }); g.traverse(x => { if (x.isMesh) x.material = mm; }); const Z = kepe(sc, cam);
+  const cx = x => Math.round((x + FEL) * PX), cy = y => Math.round((FEL - y) * PX), szin = (x, y) => { const i = (y * N + x) * 4; return [C[i], C[i + 1], C[i + 2]]; }, mely = (x, y) => -(Z[(y * N + x) * 4] / 255 - 0.5) / 5;
+  const M = [0, 1].map(j => { // a szem síkja: a lencse mögötti pontok mélysége
+    const d = []; for (let a = -10; a <= 10; a += 2) for (let b = -6; b <= 6; b += 2) d.push(mely(cx(s[j] / 100) + a, cy(s[2] / 100) + b)); d.sort((a, b) => a - b); return d[d.length >> 2]; });
+  for (const j of [0, 1]) {
+    const w = Math.round(W * PX), h = Math.round(H * PX), X0 = cx(s[j] / 100) - (w >> 1), Y0 = cy(s[2] / 100) - (h >> 1), ker = new Float32Array(w * h * 3), be = new Uint8Array(w * h), t = (x, y) => (y * w + x) * 3;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = szin(X0 + x, Y0 + y), u = (x - w / 2) / PX, v = (h / 2 - y) / PX; ker.set(c, t(x, y)); const kint = Math.abs(mely(X0 + x, Y0 + y) - M[j]) > 0.011; if (kint || (u / 0.0195) ** 2 + (v / (v > 0 ? 0.0092 : 0.0095)) ** 2 < 1) be[y * w + x] = 1; }
+    // a szem helyére a környező bőr színe folyik be; a legsötétebb peremet (szemöldök, festék) a bőr mediánja felé húzza
+    const f = []; for (let i = 0; i < w * h; i++) if (!be[i] && i / w > h * 0.62) f.push([ker[i * 3], ker[i * 3 + 1], ker[i * 3 + 2]]); const med = [0, 1, 2].map(k => f.map(c => c[k]).sort((a, b) => a - b)[f.length >> 1]);
+    const per = ker.slice(); for (let i = 0; i < w * h; i++) if (!be[i]) { const v = (ker[i * 3] + ker[i * 3 + 1] + ker[i * 3 + 2]) / (med[0] + med[1] + med[2]), a = v < 0.62 ? 1 : v < 0.8 ? (0.8 - v) / 0.18 : 0; for (let c = 0; c < 3; c++) per[i * 3 + c] = ker[i * 3 + c] * (1 - a) + med[c] * 0.78 * a; } else for (let c = 0; c < 3; c++) per[i * 3 + c] = med[c] * 0.88;
+    for (let n = 0; n < 1400; n++) for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (be[i]) for (let c = 0; c < 3; c++) { const a = i * 3 + c; per[a] += 1.7 * ((per[a - 3] + per[a + 3] + per[a - w * 3] + per[a + w * 3]) / 4 - per[a]); } }
+    const v = document.createElement('canvas'); v.width = w; v.height = h; const q = v.getContext('2d'), I = q.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = (x - w / 2) / PX, vv = (h / 2 - y) / PX, i = y * w + x, bel = Math.max(0, 1 - (u / 0.0185) ** 2), pil = -0.0036 + 22 * u * u * 0.4, red = 0.0042 - 11 * u * u, ar = 1 - 0.72 * bel * Math.exp(-(((vv - pil) / 0.00075) ** 2)) - 0.13 * bel * Math.exp(-(((vv - red) / 0.0009) ** 2)) - 0.1 * bel * Math.exp(-(((vv - pil + 0.0016) / 0.0018) ** 2)) + 0.05 * bel * Math.exp(-(((vv - 0.0006) / 0.0022) ** 2)), sz = 1 + (((x * 7919 + y * 104729) % 97) / 97 - 0.5) * 0.025; for (let c = 0; c < 3; c++) I.data[i * 4 + c] = Math.min(255, per[i * 3 + c] * ar * sz); I.data[i * 4 + 3] = 255; }
+    q.putImageData(I, 0, 0); kq.imageSmoothingQuality = 'high'; kq.drawImage(v, j * TW, sor * TH, TW, TH);
+  }
+  // szájvonal: oszloponként a legsötétebb pont, rá illesztett parabola
+  let P = []; for (let x = -0.02; x <= 0.0201; x += 0.0005) { let jo = 1e9, hol = 0; for (let y = -0.0055; y <= 0.0055; y += 0.00025) { const a = cx(x + sz[0] / 100), b = cy(sz[1] / 100 + y); let f = 0; for (const e of [-1, 0, 1]) { const c = szin(a + e, b); f += c[0] + c[1] + c[2]; } f *= 1 + (y / 0.011) ** 2; if (f < jo) { jo = f; hol = y; } } P.push([x + sz[0] / 100, hol + sz[1] / 100]); }
+  const ill = P => { const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0]; for (const [x, y] of P) { const f = [1, x * 50, x * x * 2500]; for (let i = 0; i < 3; i++) { B[i] += f[i] * y; for (let j = 0; j < 3; j++) A[i][j] += f[i] * f[j]; } } const m = new THREE.Matrix3().set(...A.flat()).invert(), v = new THREE.Vector3(...B).applyMatrix3(m); return [v.x, v.y * 50, v.z * 2500]; };
+  let e = ill(P); for (let n = 0; n < 4; n++) { const t = P.map(([x, y]) => [Math.abs(y - e[0] - e[1] * x - e[2] * x * x), x, y]).sort((a, b) => a[0] - b[0]).slice(0, Math.round(P.length * 0.7)); e = ill(t.map(q => [q[1], q[2]])); } e[2] = Math.max(-14, Math.min(14, e[2]));
+  // az orca bőrszíne: a két orca pontjainak középértéke
+  const O = []; for (const q of [-1, 1]) for (let a = 2.4; a < 3.8; a += 0.1) for (let c = -2; c < -0.6; c += 0.1) O.push(szin(cx(q * a / 100), cy(c / 100))); const bor = [0, 1, 2].map(i => +(O.map(c => c[i]).sort((a, b) => a - b)[O.length >> 1] / 255).toFixed(3));
+  adat[k] = { bor, sor, szaj: e.map(v => +v.toFixed(5)), sz: 0.022, mely: M.map(v => +v.toFixed(4)) }; tex.dispose(); g.traverse(x => x.geometry?.dispose());
+}
+window.EREDMENY = { adat, kep: ki.toDataURL('image/png'), w: W, h: H, db: l.length }; document.title = 'KESZ';
+</script>
