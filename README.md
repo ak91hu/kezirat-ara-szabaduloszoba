@@ -4,8 +4,18 @@
 
 > Négyen is magukat okolják a haláláért. Az ötödik hallgat.
 
-> [!NOTE]
-> A játék helyben elejétől a végéig játszható. Az éles telepítés még nem történt meg.
+[![Telepítés](https://github.com/ak91hu/kezirat-ara-szabaduloszoba/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/ak91hu/kezirat-ara-szabaduloszoba/actions/workflows/deploy.yml)
+[![Éles oldal](https://img.shields.io/website?url=https%3A%2F%2Fkezirat-ara.pages.dev&label=j%C3%A1t%C3%A9k&up_message=el%C3%A9rhet%C5%91&down_message=nem%20el%C3%A9rhet%C5%91)](https://kezirat-ara.pages.dev)
+[![Utolsó commit](https://img.shields.io/github/last-commit/ak91hu/kezirat-ara-szabaduloszoba?label=utols%C3%B3%20commit)](https://github.com/ak91hu/kezirat-ara-szabaduloszoba/commits/main)
+![Three.js](https://img.shields.io/badge/Three.js-0.188-000000?logo=threedotjs)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?logo=cloudflare&logoColor=white)
+![Nyelv: magyar](https://img.shields.io/badge/nyelv-magyar-7a1f1f)
+
+## [Játék a böngészőben: kezirat-ara.pages.dev](https://kezirat-ara.pages.dev)
+
+Asztali gép, egér és billentyűzet kell hozzá. Az első betöltés eltarthat egy-két percig.
 
 ![A címlap: esős pesti utca éjjel, előtérben egy kézirat a kövezeten](docs/kepek/cimlap.webp)
 
@@ -135,7 +145,7 @@ A szereplők pislogásához futó szerver mellett egyszer le kell futtatni: `nod
 | Parancs | Mit csinál |
 | --- | --- |
 | `npm run dev` | Fejlesztői szerver |
-| `npm test` | Egység- és konzisztencia-tesztek |
+| `npm test` | Egység- és konzisztencia-tesztek. `SPOILER_KEY` nélkül négy teszt hibát jelez, mert hiányzik a beszéd |
 | `npm run test:e2e` | Böngészőtesztek. A teljes végigjátszáshoz `SPOILER_KEY` kell |
 | `npm run build` | Éles build a `dist/` mappába |
 | `npm run check:assets` | Fájlméret-ellenőrzés |
@@ -159,25 +169,23 @@ A szereposztás a `content/szereposztas.js` fájlban van. Amelyik mondathoz ninc
 
 ## Telepítés
 
+Minden feltöltött commit után a GitHub Actions magától kiteszi a játékot a Cloudflare Pagesre.
+
 | Ág | Eredmény |
 | --- | --- |
-| `main` | Tesztek után frissül az éles oldal |
+| `main` | Frissül az éles oldal: <https://kezirat-ara.pages.dev> |
 | Más ág | Külön előnézeti cím |
-| Hibás teszt | Nincs telepítés, az előző változat marad |
+| Hibás build | Nincs telepítés, az előző változat marad |
+
+Az egységtesztek a telepítés után futnak: a hibájuk pirosra állítja a jelvényt, de nem tartja vissza a változatot. A böngészőtesztek kézzel indíthatók: *Actions → Bongeszotesztek*.
 
 ### Egyszeri beállítás
 
-1. Bejelentkezés: `gh auth login --scopes workflow`
-2. Cloudflare API-token *Account, Cloudflare Pages, Edit* és *Account, D1, Edit* joggal, a `.env.local` fájlba írva:
-   ```text
-   CLOUDFLARE_API_TOKEN=...
-   ```
-3. Minden más automatikus:
-   ```bash
-   bash tools/setup.sh
-   ```
+1. Bejelentkezés: `gh auth login` és `npx wrangler login`.
+2. `bash tools/setup.sh`: létrehozza a Pages-projektet és a kulcsokat, és beállítja a GitHub- és Cloudflare-titkokat. A kulcsok másolata a `.env.local` fájlban marad, amely soha nem kerül a repóba.
+3. Egy Cloudflare API-token *Account, Cloudflare Pages, Edit* joggal, `CLOUDFLARE_API_TOKEN` néven a repó titkai közé (*Settings → Secrets and variables → Actions*).
 
-A szkript létrehozza a Pages-projektet, a statisztika adatbázisát (`ADATTAR`) és a kulcsokat (az üzemeltetőié: `UZEMELTETO_KULCS`), majd beállítja a GitHub- és Cloudflare-titkokat. A `.env.local` soha nem kerül a repóba.
+A statisztika D1-adatbázisát a `wrangler.toml` köti az oldalhoz.
 
 ## Mappák
 

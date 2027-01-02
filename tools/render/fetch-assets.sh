@@ -16,4 +16,4 @@ fi
 [ -d "$ki/jarmu" ] || node tools/assets/jarmuvek.mjs
 # A szereplők licence tiltja a továbbadást, ezért mindenki a forrásból tölti le őket.
 [ -d "$ki/alak" ] || node tools/assets/alakok.mjs
-[ -d "$ki/szereplo" ] || node tools/assets/szereplok.mjs
+[ -f "$ki/szereplo/mozgas.glb" ] || node tools/assets/szereplok.mjs

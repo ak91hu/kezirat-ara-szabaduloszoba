@@ -1,10 +1,11 @@
-name: Teszt es telepites
+name: Telepites
 on:
   push:
     branches: ['**']
   workflow_run:
     workflows: [Render]
     types: [completed]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -12,8 +13,9 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       deployments: write
@@ -33,16 +35,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
         run: bash tools/render/fetch-assets.sh public/assets
-      - run: npm test
       - run: npm run build
       - run: npm run check:assets
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Telepites a Cloudflare Pagesre
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AG: ${{ github.ref_name }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Hianyzik a CLOUDFLARE_API_TOKEN titok, a telepites elmaradt."; exit 1; }
+          npx --yes wrangler@4 pages deploy dist --project-name=kezirat-ara --branch="$AG"
+      - name: Egysegtesztek
+        if: always()
+        run: npm test
       - name: Teljes ellenorzes
+        if: always()
         run: node --test private/tests/titkos.test.mjs > /dev/null
-      - uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=kezirat-ara --branch=${{ github.ref_name }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

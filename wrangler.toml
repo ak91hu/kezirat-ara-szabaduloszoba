@@ -1,0 +1,8 @@
+name = "kezirat-ara"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "ADATTAR"
+database_name = "kezirat-ara-statisztika"
+database_id = "e6b56e82-7c22-408d-bd08-4b251a77a087"
