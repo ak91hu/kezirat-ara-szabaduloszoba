@@ -1,5 +1,5 @@
 // A fényképeken szereplő emberek: OpenGame Game Character Database (https://opengame.io/gcd), könnyített hálóval és kész testtartásokkal.
-// A licenc a játékban szabad használatot ad, de a fájlok továbbadását tiltja: a modellek ezért nem kerülnek a nyilvános kiadásba, csak a titkosítottba.
+// A licenc a játékban szabad használatot ad, de a fájlok továbbadását tiltja: a modellek ezért csak titkosítva (titkos/alakok.tar.gpg) vannak a tárolóban.
 // Használat: node tools/assets/alakok.mjs [letöltési mappa] [--teljes]
 import fs from 'node:fs'; import path from 'node:path'; import * as THREE from 'three'; import sharp from 'sharp'; import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { Document, NodeIO, PropertyType } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions'; import { dedup, meshopt, prune, simplify, weld } from '@gltf-transform/functions';

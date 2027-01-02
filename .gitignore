@@ -5,7 +5,11 @@ node_modules/
 dist/
 .wrangler/
 functions/_titkos.js
-public/assets/
+# Nyilvánosan nem terjeszthető elemek: a titkos/ mappában vannak, titkosítva
+/public/assets/szereplo/
+/public/assets/alak/
+/public/assets/hang/
+/public/assets/targy/
 test-results/
 playwright-report/
 *.log
@@ -13,7 +17,7 @@ playwright-report/
 /.env
 # A koncepció a megoldást is leírja: csak a titkosított csomagban megy ki
 *.pdf
-# Külső skillek: a skills-lock.json alapján visszatölthetők
+# Külső skillek: titkosítva a titkos/eszkozok csomagban
 .agents/
 .claude/*
 !.claude/skills/

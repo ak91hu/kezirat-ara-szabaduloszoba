@@ -107,7 +107,7 @@ További beállítások: fényerő, képszemcse, a kép sötétedő széle, kép
 | Modellek és textúrák | Poly Haven (CC0), BlendSwap (CC0 és CC BY 4.0), a karcok és foltok az ambientCG szkenjeiből (CC0), néhány gép és tárgy Tripo AI-val, Meshy-referenciaképekből; a többi kódból épül |
 | Töltőképek | Saját csendéletek Poly Haven-modellekből (CC0), `node tools/render/cimkep.mjs`; a címlap képe ElevenLabs |
 | Kéz | MakeHuman (CC0), saját fogásokkal |
-| Szereplők a házban és a képeken | OpenGame Game Character Database, szerephez illő ruhában, követett mozdulatokkal; a modellek nem kerülnek a tárolóba, a `node tools/assets/szereplok.mjs` tölti le őket |
+| Szereplők a házban és a képeken | OpenGame Game Character Database, szerephez illő ruhában, követett mozdulatokkal; a modellek csak titkosítva vannak a tárolóban |
 | Járművek az utcán | Free Game 3D Assets (CC0, részben generatív MI-vel készült), magyar rendszámmal; `node tools/assets/jarmuvek.mjs` tölti le |
 | Festmények | Közkincs, Wikimedia Commons |
 | Fizika | cannon-es |
@@ -122,25 +122,26 @@ További beállítások: fényerő, képszemcse, a kép sötétedő széle, kép
 
 ## Futtatás helyben
 
-Szükséges: Node.js 22 vagy újabb, Git Bash vagy más bash, és a bejelentkezett GitHub CLI (`gh`). Titkos kulcs nélkül a játék eleje futtatható, a beszédet ilyenkor felirat pótolja.
+Minden, ami a játékhoz kell, ebben a tárolóban van. Szükséges: Node.js 22 vagy újabb, bash és `gpg` (Windowson mindkettő a Git része).
 
 ```bash
 git clone https://github.com/ak91hu/kezirat-ara-szabaduloszoba.git
 cd kezirat-ara-szabaduloszoba
 npm ci
-bash tools/render/fetch-assets.sh public/assets
+SPOILER_KEY=... bash tools/private/unpack.sh
 npm run dev
 ```
 
-Ezután a játék a `http://localhost:5173` címen nyílik.
+Ezután a játék a `http://localhost:5173` címen nyílik. **Semmit nem kell letölteni máshonnan vagy renderelni.**
 
-| Elem | Honnan jön |
+| Elem | Hol van |
 | --- | --- |
-| Bútorok, textúrák, járművek, festmények, képek, zene, zörejek | A repó [`assets` kiadásából](https://github.com/ak91hu/kezirat-ara-szabaduloszoba/releases/tag/assets) (`ph.tar.gz`) |
-| Szereplők és mozdulataik | Az OpenGame adatbázisából, közvetlenül. A licencük tiltja a továbbadást, ezért a repóban és a kiadásban sincsenek benne |
-| Beszéd, generált gépek és a játék vége | Titkosítva, csak `SPOILER_KEY` birtokában bontható ki |
+| Bútorok, textúrák, járművek, festmények, képek, zene, zörejek | `public/assets/` |
+| Szereplők, beszéd, generált gépek, a játék vége | `titkos/`, titkosítva: a megoldást nem árulja el, a modelleket pedig a licencük szerint tilos továbbadni |
 
-A szereplők pislogásához futó szerver mellett egyszer le kell futtatni: `node tools/render/arcterkep.mjs`. **Mást helyben nem kell renderelni.**
+Kulcs nélkül a játék eleje futtatható. Ilyenkor a beszédet felirat pótolja, a szereplőket pedig a `node tools/assets/alakok.mjs` és a `node tools/assets/szereplok.mjs` tölti le az eredeti forrásukból.
+
+Ha a `private/` mappa vagy egy titkosított elem változik, commit előtt futtasd: `bash tools/private/pack.sh`. Csak a megváltozott csomagot készíti újra.
 
 | Parancs | Mit csinál |
 | --- | --- |
@@ -156,7 +157,7 @@ Az üzemeltetői oldal helyben a `http://localhost:5173/uzemelteto` címen nyíl
 
 ## Renderelés
 
-A modellek, textúrák, nyomozási képek és felvételek csomagja a GitHub Actionsben készül: *Actions → Render → Run workflow*. Az eredmény az `assets` kiadásba kerül, és a játék magától újratelepül. Ehhez és a telepítéshez előbb az [egyszeri beállítás](#egyszeri-beállítás) kell.
+A modellek, textúrák, nyomozási képek és felvételek csomagja a GitHub Actionsben készül: *Actions → Render → Run workflow*. Az eredmény visszakerül a tárolóba, és a játék magától újratelepül. Ehhez és a telepítéshez előbb az [egyszeri beállítás](#egyszeri-beállítás) kell.
 
 Előre sütött fény (Blender, Cycles) egyelőre nincs a projektben.
 
@@ -194,15 +195,15 @@ A statisztika D1-adatbázisát a `wrangler.toml` köti az oldalhoz.
 assets/              Források és licencek listája
 content/             Nyilvános iratok és párbeszédek
 functions/           Szerveroldali ellenőrzés
-public/              Statikus fájlok
+public/assets/       Modellek, textúrák, képek, zene, zörejek
 src/                 A játék kódja
 tests/               Egység-, konzisztencia- és böngészőtesztek
 tools/               Renderelő és csomagoló szkriptek
 docs/                Arculat és a README képei
-private.tar.gpg      Titkosított megoldások, későbbi iratok, specifikáció
+titkos/              Titkosított csomagok: megoldások, későbbi iratok, beszéd, szereplők
 ```
 
-A `private/` mappa soha nem kerül a repóba, a `.gitignore` kizárja.
+A `private/` mappa csak titkosítva kerül a repóba, magát a mappát a `.gitignore` kizárja.
 
 ## Közreműködés
 

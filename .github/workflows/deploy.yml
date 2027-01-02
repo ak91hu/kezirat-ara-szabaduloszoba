@@ -29,12 +29,7 @@ jobs:
       - name: Titkositott adatok kibontasa
         env:
           SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
-        run: bash tools/private/unpack.sh
-      - name: Kesz jatekelemek letoltese
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
-        run: bash tools/render/fetch-assets.sh public/assets
+        run: bash tools/private/unpack.sh private szereplok alakok hang targyak
       - run: npm run build
       - run: npm run check:assets
       - name: Telepites a Cloudflare Pagesre

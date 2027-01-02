@@ -16,7 +16,6 @@ jobs:
       - run: npm ci
       - env:
           SPOILER_KEY: ${{ secrets.SPOILER_KEY }}
-          GH_TOKEN: ${{ github.token }}
-        run: bash tools/private/unpack.sh && bash tools/render/fetch-assets.sh public/assets
+        run: bash tools/private/unpack.sh private szereplok alakok hang targyak
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
