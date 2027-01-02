@@ -50,7 +50,7 @@ function mos(n, kar) { const w = n.mosW; if (!(w > 0)) return; dol(n, 0.24 * w);
 export function jelenetKez(n, kar) {
   n.g.updateMatrixWorld(true); const kez = n.kezut ||= [0, 1].map(() => ({ cel: new V(), w: 0, uj: new V(), uw: 0 })), dt = Math.min(0.1, Math.max(0, n.ido - (n.kezIdo ?? n.ido))); n.kezIdo = n.ido; for (const k of kez) k.uw = 0;
   JEL[n.h.jelenet][1]?.(n, (k, cel, w) => { const q = kez[karok(n).indexOf(k)]; q.uw = w; n.g.worldToLocal(q.uj.copy(cel)); });
-  kez.forEach((q, i) => { if (q.uw > 0) { if (q.w < 0.02) q.cel.copy(q.uj); else { const d = q.cel.distanceTo(q.uj); q.cel.lerp(q.uj, d > 1e-4 ? Math.min(1, dt * 2.4 / d) : 1); } } q.w += Math.min(dt * 5, Math.max(-dt * 5, q.uw - q.w)); if (q.w > 0.005) kar(karok(n)[i], n.g.localToWorld(v1.copy(q.cel)), q.w); });
+  kez.forEach((q, i) => { if (q.uw > 0) { if (q.w < 0.02) q.cel.copy(q.uj); else { const d = q.cel.distanceTo(q.uj); q.cel.lerp(q.uj, d > 1e-4 ? Math.min(1, dt * 2.4 / d) : 1); } } q.w += Math.min(dt * 3.5, Math.max(-dt * 3.5, q.uw - q.w)); if (q.w > 0.005) kar(karok(n)[i], n.g.localToWorld(v1.copy(q.cel)), q.w); });
 }
 // Füttyszó: a mosdóból, és tompábban a ruhatárból is hallani. Beszéd közben elhallgat.
 let szol = null, var_ = 1.5;

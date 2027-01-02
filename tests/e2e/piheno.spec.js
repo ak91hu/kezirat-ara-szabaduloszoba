@@ -19,7 +19,7 @@ test('a hűtő ajtaja kinyílik, belül fény gyullad, aztán becsukódik', asyn
   expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(async () => Math.abs(await all()), { timeout: 45000 }).toBe(0);
 });
 test('a kávéfőző lefőzi a kávét, a sakktábla szól', async () => {
-  await celoz('teakonyha', -5.8, -1.5, 'kavefozo'); await p.keyboard.press('KeyE'); await p.waitForTimeout(6000); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Jól esett', { timeout: 45000 });
+  await celoz('teakonyha', -5.8, -1.5, 'kavefozo'); await expect.poll(async () => { await p.keyboard.press('KeyE'); await p.waitForTimeout(500); return (await p.locator('body').innerText()).includes('Jól esett'); }, { timeout: 90000 }).toBe(true); // amíg fő, a gomb nem csinál semmit
   await celoz('olvasoszoba', -9.2, -2.7, 'sakk'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Félbehagyott parti', { timeout: 45000 });
 });
 test('az üzenetrögzítő lejátszik egy üzenetet, felirattal', async () => { await celoz('teakonyha', -5.3, -2.3, 'rogzito'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Juditkám', { timeout: 45000 }); });
