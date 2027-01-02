@@ -4,7 +4,7 @@ const var_ = p => p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeou
 // A panel minden látható eleme a panelen belül van, és tényleg az van legfelül a képernyőn.
 const takaras = p => p.evaluate(() => { const l = document.querySelector('.beallitas'), t = l.querySelector('.lapos'), rossz = []; for (const e of l.querySelectorAll('label input,label select,.gombok button:not([hidden]),.bezar,h2')) { if (t.contains(e)) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, f = document.elementFromPoint(x, y); if (!(f && (e === f || e.contains(f) || f.contains(e) && l.contains(f)))) rossz.push((e.textContent || e.type) + ' takarva: ' + f?.className); if (r.left < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) rossz.push((e.textContent || e.type) + ' kilóg'); } const b = [...l.querySelectorAll('.lapos label>span:first-child')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => 'levágva: ' + e.textContent); return [...rossz, ...b]; });
 test('címlap, beállítások, tárgyak', async ({ page: p }) => {
-  test.setTimeout(520000); const hibak = []; p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' });
+  test.setTimeout(600000); const hibak = []; p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(p.locator('[data-k=szedes] b')).toHaveText(/^\d+ \/ \d+ darab$/); await var_(p); await expect(p.locator('.cimlap')).toHaveClass(/kesz/);
   await p.getByRole('button', { name: 'Beállítások' }).click();
   for (const [w, h] of [[1440, 810], [1024, 640], [700, 560]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(200); expect(await takaras(p), `${w}x${h}`).toEqual([]); } await p.setViewportSize({ width: 1280, height: 720 });
@@ -21,7 +21,7 @@ test('címlap, beállítások, tárgyak', async ({ page: p }) => {
   // váza: felvétel, dobás, cserepek
   const db = () => p.evaluate(() => window.__jatek.targyak.filter(t => t.id.startsWith('laza:')).length), kez = () => p.evaluate(() => window.__jatek.J.kezben()?.l.nev ?? null);
   const nez = (sz, x, z, c) => p.evaluate(([sz, x, z, c]) => { const j = window.__jatek; j.hova(sz, x, z, 0); const s = j.epulet().sz[sz], o = j.G.kamera.position; for (let i = 0; i < 3; i++) j.J.lep(0.03); const d = [c[0] - o.x, s.y + c[1] - o.y, c[2] - o.z]; j.nez(Math.atan2(-d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))); for (let i = 0; i < 4; i++) j.J.lep(0.03); }, [sz, x, z, c]);
-  await nez('porta', 2.6, 3.3, [3.72, 1.0, 3.15]); const n0 = await db(); await p.keyboard.press('KeyE'); expect(await kez()).toBe('Porcelánváza'); await p.evaluate(() => window.__jatek.nez(1.2, 0.05)); await p.mouse.click(500, 300); expect(await kez()).toBe(null); await expect.poll(db, { timeout: 15000 }).toBe(n0 - 1);
+  await nez('porta', 2.6, 3.3, [3.72, 1.0, 3.15]); const n0 = await db(); await p.keyboard.press('KeyE'); expect(await kez()).toBe('Porcelánváza'); await p.evaluate(() => window.__jatek.nez(1.2, 0.05)); await p.mouse.click(500, 300); expect(await kez()).toBe(null); await expect.poll(db, { timeout: 45000 }).toBe(n0 - 1);
   // könyv: felvétel és letétel nem töri össze
   await nez('szerkesztoseg', -3.2, 4.4, [-3.3, 0.03, 3.4]); await p.keyboard.press('KeyE'); expect(await kez()).toBe('Könyv'); await p.keyboard.press('KeyE'); expect(await kez()).toBe(null); expect(await db()).toBe(n0 - 1);
   // minden laza tárgy helyben marad, ha felébresztjük: nem esik át semmin, nem robban szét

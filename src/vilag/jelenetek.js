@@ -62,8 +62,8 @@ function hutoKez(n, kar) {
 function jatszik(n, dt, p, kozel) {
   const k = n.szek, g = n.s.r.jatekgep, A = [7.25, -5.55], B = [7.34, -5.55]; n.kontroller ||= (() => { const m = modell('gamepad'); m.traverse(x => { x.castShadow = true; }); m.userData.mozog = 1; n.g.add(m); return m; })();
   const szekre = h => { const d = h * 0.44, e = k.hatra || 0; k.m.position.x -= d - e; k.u.x0 -= d - e; k.u.x1 -= d - e; k.hatra = d; };
-  if (n.lepes === 'var') { if (!g.megy) { g.megy = 1; szekre(0); } n.ul = n.ulve = 1; [n.x, n.z] = A; n.hangT = (n.hangT || 0) - dt; if (n.hangT < 0 && J.lathato.includes(n.s)) { n.hangT = 2.4 + Math.random() * 2.6; zaj('jatekgep', [8.25, n.y + 0.95, -5.7], 1); } if (latja(n, dt)) lep(n, 'riad'); return { ir: PI / 2, jar: 0 }; }
-  if (n.lepes === 'riad') { const t = n.mi; if (t > 0.45 && !n.tolta) { n.tolta = 1; n.ulve = 0; g.megy = 0; zaj('szek_tol', [7, n.y + 0.2, -5.55], 1); } const e = sima((t - 0.45) / 0.85); szekre(sima((t - 0.45) / 0.55)); n.ul = 1 - e; n.x = A[0] + (B[0] - A[0]) * e; if (t > 1.35) { n.ul = 0; n.tolta = 0; lep(n, 'kesz'); megszolal(n); } return { ir: PI / 2, jar: 0 }; }
+  if (n.lepes === 'var') { if (!g.megy) { g.megy = 1; const dx = k.x - k.m.position.x, dz = k.z - k.m.position.z; k.m.position.x += dx; k.m.position.z += dz; k.u.x0 += dx; k.u.x1 += dx; k.u.z0 += dz; k.u.z1 += dz; k.hatra = 0; k.ul = n; } n.ul = n.ulve = 1; [n.x, n.z] = A; n.hangT = (n.hangT || 0) - dt; if (n.hangT < 0 && J.lathato.includes(n.s)) { n.hangT = 2.4 + Math.random() * 2.6; zaj('jatekgep', [8.25, n.y + 0.95, -5.7], 1); } if (latja(n, dt)) lep(n, 'riad'); return { ir: PI / 2, jar: 0 }; }
+  if (n.lepes === 'riad') { const t = n.mi; if (t > 0.45 && !n.tolta) { n.tolta = 1; n.ulve = 0; g.megy = 0; zaj('szek_tol', [7, n.y + 0.2, -5.55], 1); } const e = sima((t - 0.45) / 0.85); szekre(sima((t - 0.45) / 0.55)); n.ul = 1 - e; n.x = A[0] + (B[0] - A[0]) * e; if (t > 1.35) { n.ul = 0; n.tolta = 0; k.ul = null; lep(n, 'kesz'); megszolal(n); } return { ir: PI / 2, jar: 0 }; }
   return { ir: kozel || n.beszel || n.mi < 6 ? feleje(n, p) : PI / 2, jar: 0 };
 }
 function jatszikKez(n, kar) {

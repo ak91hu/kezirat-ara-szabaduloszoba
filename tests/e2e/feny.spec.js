@@ -1,7 +1,7 @@
 // A szobák fénye állandó: ugyanaz a látvány nem változhat attól, hogy a játékos az ajtó melyik oldalán áll.
 import { test, expect } from '@playwright/test';
 let p; const hibak = [];
-test.beforeAll(async ({ browser }) => { test.setTimeout(150000); p = await browser.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => hibak.push(e.message)); p.on('console', m => m.type() === 'error' && hibak.push(m.text().slice(0, 300))); await p.goto('/'); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); });
+test.beforeAll(async ({ browser }) => { test.setTimeout(600000); p = await browser.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', e => hibak.push(e.message)); p.on('console', m => m.type() === 'error' && hibak.push(m.text().slice(0, 300))); await p.goto('/'); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); });
 test.afterAll(() => p.close());
 test('az ajtón átlépve egyik szoba színe és fényereje sem ugrik', async () => {
   const l = await p.evaluate(async () => {

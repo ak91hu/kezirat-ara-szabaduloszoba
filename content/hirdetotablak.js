@@ -31,7 +31,7 @@ export const TABLAK = [
   T('kazanhaz', 1, 5.1, 'Karbantartás', [[['ajtok_karbantartasa.pdf', 0.54], ['futesi_korok.pdf', 0.54], ['munkacipok.pdf', 0.5], ['kolcsonadott_szerszam.pdf', 0.54]]]),
   T('dolgozoi', 1, -0.78, '', [[['oltozoszekrenyek.pdf', 0.54], ['oltozo_kerelem.pdf', 0.45]]]),
   T('emeletimosdo', 0, 10.3, '', [[['emeleti_mosdo_lanc.pdf', 0.5]]]),
-  T('pincemosdo', 0, 15.95, '', [[['pincei_mosdo_naplo.pdf', 0.54]]])
+  T('pincemosdo', 0, 15.42, '', [[['pincei_mosdo_naplo.pdf', 0.54]]])
 ];
 // A tábla mérete és a lapok helye a tábla közepéhez képest: u a fal mentén (szemből nézve jobbra), v fölfelé
 export function elrendez(t) {

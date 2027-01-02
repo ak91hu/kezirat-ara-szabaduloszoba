@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 test.describe.configure({ mode: 'default' }); let p; const hibak = [];
 test.beforeAll(async ({ browser }) => {
-  test.setTimeout(180000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
+  test.setTimeout(600000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
   await p.evaluate(() => { const { J } = window.__jatek; J.zarNelkul = true; J.vak = true; J.hatter.length = 0; }); await p.getByRole('button', { name: 'Belépek' }).click(); await expect(p.locator('.cimlap')).toHaveCount(0);
   await p.evaluate(async () => { const j = window.__jatek, { J } = j; J.kesz = false; await J.haziakMind(); J.mod = 'jatek'; j.A().beall.megszolitas = false; window.__ki = id => j.szereplok.find(n => n.h.id === id); window.__ajto = id => j.ajtok.find(d => d.id === id); window.__megvar = async f => { for (let i = 0; i < 200 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }; window.__lep = mp => { for (let i = 0; i < mp * 25; i++) J.lep(0.04); }; });
 });

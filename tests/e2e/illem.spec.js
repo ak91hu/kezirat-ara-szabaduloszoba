@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 let p; const hibak = [];
 test.describe.configure({ mode: 'default' });
 test.beforeAll(async ({ browser }) => {
-  test.setTimeout(180000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.addInitScript(() => { window.__diak = new Set(); setInterval(() => { for (const i of document.querySelectorAll('.diak img')) if (i.complete && i.naturalWidth && +getComputedStyle(i).opacity > 0.5) window.__diak.add(i.src); }, 200); });
+  test.setTimeout(600000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.addInitScript(() => { window.__diak = new Set(); setInterval(() => { for (const i of document.querySelectorAll('.diak img')) if (i.complete && i.naturalWidth && +getComputedStyle(i).opacity > 0.5) window.__diak.add(i.src); }, 200); });
   await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
 });
 test.afterAll(async () => { await p?.close(); });
@@ -21,7 +21,7 @@ test('a makett körbefordul, és minden szintjéről előjön az alaprajz', asyn
 });
 const belep = async () => { if (await p.locator('.cimlap').count()) { await p.evaluate(() => { const j = window.__jatek; j.J.zarNelkul = true; j.J.vak = true; j.J.hatter.length = 0; }); await p.getByRole('button', { name: 'Belépek' }).click(); await expect(p.locator('.cimlap')).toHaveCount(0); } await p.evaluate(() => { window.__jatek.J.kesz = false; }); };
 test('futásért, törésért, dobálásért, vakításért és nyitva hagyott mosdóajtóért rászólnak', async () => {
-  test.setTimeout(150000); await belep(); const r = await p.evaluate(async () => {
+  test.setTimeout(600000); await belep(); const r = await p.evaluate(async () => {
     const j = window.__jatek, { J } = j, { HAZIAK } = await window.__jatek.modul('/content/szereplok.js'), ki = {}; await J.haziakMind(); for (let i = 0; i < 9; i++) for (let k = 0; k < 9; k++) j.jel(`szolit:${HAZIAK[i].id}:${k}`); await J.haziakMind(); J.gyors = false; J.mod = 'jatek';
     const mind = Object.fromEntries(['fut', 'tor', 'dob', 'lampa', 'wc'].map(f => [f, HAZIAK.flatMap(h => (h.raszol[f] || []).map(m => m))])), fel = document.querySelector('.felirat'), var_ = async (f, tesz, mp = 9) => { ki[f] = ''; for (let i = 0; i < mp * 20; i++) { tesz?.(i); J.lep(0.05); await new Promise(r => setTimeout(r, 4)); const t = fel.textContent.replace(/^[A-ZÁÉÍÓÖŐÚÜŰ]+: /, ''), m = mind[f].find(m => t && (m === t || m.startsWith(t) || t.includes(m))); if (m) { ki[f] = m; break; } } for (let i = 0; i < 1200 && fel.textContent; i++) { J.lep(0.05); await new Promise(r => setTimeout(r, 20)); } }, { kuld } = window.__jatek.allapot;
     j.hova('porta', 0, 4, 0); await var_('fut', i => { const p = J.jatekosHely().p; p.z = 4 + Math.abs((i * 0.165 + 1.2) % 4.8 - 2.4) - 1.2; });

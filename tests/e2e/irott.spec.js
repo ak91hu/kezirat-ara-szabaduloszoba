@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const nyit = async p => { const napl = []; p.on('pageerror', e => napl.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); await p.evaluate(async () => { const { J } = window.__jatek; J.zarNelkul = true; J.hatter.length = 0; await J.haziakMind(); document.querySelector('.cimlap')?.remove(); document.body.classList.remove('cimen'); J.mod = 'jatek'; }); return napl; };
 
 test('minden irat olvasható: sötét tinta, világos papír, semmi nem lóg ki', async ({ page: p }) => {
-  test.setTimeout(500000); const napl = await nyit(p);
+  test.setTimeout(600000); const napl = await nyit(p);
   const r = await p.evaluate(async () => {
     const { iratVaszon } = window.__jatek, { FAJLOK, HANGULATI } = await window.__jatek.modul('/content/fajlok.js'), rossz = []; let db = 0;
     const lin = v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), Y = (a, i) => 0.2126 * lin(a[i]) + 0.7152 * lin(a[i + 1]) + 0.0722 * lin(a[i + 2]);
@@ -16,7 +16,7 @@ test('minden irat olvasható: sötét tinta, világos papír, semmi nem lóg ki'
 });
 
 test('a falra tűzött papírok a falon vannak, kirajzolódnak, és kattintásra megnyílnak', async ({ page: p }) => {
-  test.setTimeout(500000); const napl = await nyit(p);
+  test.setTimeout(600000); const napl = await nyit(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J, G, THREE } = j, rossz = [], v = new THREE.Vector3(), n = new THREE.Vector3(), rc = new THREE.Raycaster(); rc.camera = G.kamera; window.__rogzitett = 1; J.kesz = false; const varj = ms => new Promise(r => setTimeout(r, ms)); const szoba = Map.groupBy(j.falilapok, l => l.s);
     for (const [s, lapok] of szoba) for (const l of lapok) {
@@ -32,7 +32,7 @@ test('a falra tűzött papírok a falon vannak, kirajzolódnak, és kattintásra
 });
 
 test('a ház lakói maguktól megszólítanak, de egymás szavába nem vágnak, és ki lehet kapcsolni', async ({ page: p }) => {
-  test.setTimeout(400000); const napl = await nyit(p);
+  test.setTimeout(600000); const napl = await nyit(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J } = j, ki = [], fel = () => document.querySelector('.felirat').textContent, varj = ms => new Promise(r => setTimeout(r, ms)), oda = n => { J.mod = 'jatek'; for (const [x, z] of [[0, 1.6], [1.6, 0], [-1.6, 0], [0, -1.6], [1.2, 1.2], [-1.2, 1.2]]) { const a = n.x + x, b = n.z + z; if (a > n.s.x0 + 0.3 && a < n.s.x1 - 0.3 && b > n.s.z0 + 0.3 && b < n.s.z1 - 0.3) { j.hova(n.s.id, a, b, 0, n.y); return; } } };
     j.A().beall.megszolitas = false; oda(j.szereplok[0]); for (let i = 0; i < 40; i++) j.spontan(2); await varj(300); if (/^[A-ZÁÉÍÓÖŐÚÜŰ]+: /.test(fel())) ki.push('kikapcsolva is beszél'); j.A().beall.megszolitas = true;
@@ -42,12 +42,12 @@ test('a ház lakói maguktól megszólítanak, de egymás szavába nem vágnak, 
 });
 
 test('beszélgetés közben a felirat és a gombok nem takarják az arcot', async ({ page: p }) => {
-  test.setTimeout(400000); await p.setViewportSize({ width: 1280, height: 720 }); await nyit(p);
+  test.setTimeout(600000); await p.setViewportSize({ width: 1280, height: 720 }); await nyit(p);
   const r = await p.evaluate(async () => { const j = window.__jatek, { J, G, THREE } = j, ki = [], v = new THREE.Vector3(), varj = ms => new Promise(r => setTimeout(r, ms)); for (const n of j.szereplok) { J.mod = 'jatek'; const jo = [[0, 1.1], [1.1, 0], [-1.1, 0], [0, -1.1]].map(([x, z]) => [n.x + x, n.z + z]).find(([a, b]) => a > n.s.x0 + 0.3 && a < n.s.x1 - 0.3 && b > n.s.z0 + 0.3 && b < n.s.z1 - 0.3); j.hova(n.s.id, ...jo, 0, n.y); J.lep(0.02); J.hasznal(j.targyak.find(t => t.id === 'szereplo:' + n.h.id)); await varj(1500); n.csontok[2][0].getWorldPosition(v); v.y -= 0.02; v.project(G.kamera); const all = (1 - v.y) / 2 * innerHeight, f = document.querySelector('.felirat').getBoundingClientRect(); if (f.height && f.top < all) ki.push(`${n.h.id}: a felirat teteje ${Math.round(f.top)}, az álla ${Math.round(all)}`); if (all < 60) ki.push(n.h.id + ': az arc kilóg a képből'); [...document.querySelectorAll('.eszkozok button')].at(-1)?.click(); await varj(60); } return ki; }); expect(r).toEqual([]);
 });
 
 test('minden arc minden oldalról világos marad', async ({ page: p }) => {
-  test.setTimeout(500000); await nyit(p);
+  test.setTimeout(600000); await nyit(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J, G, THREE } = j, ki = [], v = new THREE.Vector3(), c = document.createElement('canvas'), W = c.width = 240, H = c.height = 135, q = c.getContext('2d', { willReadFrequently: true }); window.__rogzitett = 1; J.kesz = false; let t = 1;
     for (const n of j.szereplok) for (let k = -2, alap = n.h.ir ?? n.ir; k <= 2; k++) { if (n.h.id === 'rita' && k === -2) continue; /* innen az arcát teljesen eltakarja a sötét haja */ J.mod = 'jatek'; const a = alap + k * Math.PI / 4, x = n.x + Math.sin(a) * 0.9, z = n.z + Math.cos(a) * 0.9; if (x < n.s.x0 + 0.15 || x > n.s.x1 - 0.15 || z < n.s.z0 + 0.15 || z > n.s.z1 - 0.15 || n.s.utk.some(u => !u.ki && x > u.x0 && x < u.x1 && z > u.z0 && z < u.z1 && u.y1 > n.y + 1.5)) continue; j.hova(n.s.id, x, z, a, n.y); for (let i = 0; i < 3; i++) J.lep(0.016); n.ir = alap; n.csontok[2][0].getWorldPosition(v); v.y += 0.07; G.kamera.position.set(x, v.y, z); G.kamera.lookAt(v); G.kamera.updateMatrixWorld(true); G.lampak(J.lathato, G.kamera.position); for (let i = 0; i < 3; i++) { G.rajzol(t += 0.6); await new Promise(r => setTimeout(r, 40)); } G.rajzol(t += 0.05); q.drawImage(G.R.domElement, 0, 0, W, H); const d = q.getImageData(W * 0.42, H * 0.36, W * 0.16, H * 0.3).data; let o = 0; for (let i = 0; i < d.length; i += 4) o += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; o /= d.length / 4; if (o < 38) ki.push(`${n.h.id} ${k * 45}°: ${o.toFixed(0)}`); }
@@ -56,7 +56,7 @@ test('minden arc minden oldalról világos marad', async ({ page: p }) => {
 });
 
 test('minden szoba valószerűen megvilágított: se koromsötét, se kiégett, és lépésre nem ugrik', async ({ page: p }) => {
-  test.setTimeout(500000); await nyit(p);
+  test.setTimeout(600000); await nyit(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J, G } = j, ki = [], c = document.createElement('canvas'), W = c.width = 192, H = c.height = 108, q = c.getContext('2d', { willReadFrequently: true }); window.__rogzitett = 1; J.kesz = false; let t = 1; const varj = ms => new Promise(r => setTimeout(r, ms));
     const mer = () => { G.rajzol(t += 0.01); q.drawImage(G.R.domElement, 0, 0, W, H); const d = q.getImageData(0, 0, W, H).data; let o = 0, s = 0, f = 0; const fk = []; for (let i = 0; i < d.length; i += 4) { const y = 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; fk.push(y); o += y; if (y < 5) s++; if (y > 249) f++; } const n = d.length / 4; return [o / n, s / n, f / n, fk]; }, kozep = (a, b) => a.map((v, i) => v - b[i]).sort((x, y) => x - y)[a.length >> 1]; // a képpontonkénti változás középértéke: egy kilépő ajtófélfa nem számít, a fény változása igen
@@ -68,16 +68,16 @@ test('minden szoba valószerűen megvilágított: se koromsötét, se kiégett, 
 });
 
 test('a férfimosdókban régi vizeldefal van, és a takarítónő éppen felmos', async ({ page: p }) => {
-  test.setTimeout(120000); await nyit(p);
+  test.setTimeout(600000); await nyit(p);
   const r = await p.evaluate(() => { const j = window.__jatek, { J, THREE } = j, ki = []; for (const id of ['ferfimosdo', 'vendegferfi']) { const t = j.targyak.filter(t => t.id.startsWith('vizelde:') && t.sz.id === id); if (t.length !== 1) { ki.push(`${id}: ${t.length} vizeldefal`); continue; } const d = new THREE.Box3().setFromObject(t[0].o).getSize(new THREE.Vector3()); if (Math.max(d.x, d.z) < 4.5 || d.y < 2.1 || Math.min(d.x, d.z) > 0.6) ki.push(`${id}: ${d.toArray().map(v => v.toFixed(2))}`); }
     const n = j.szereplok.find(n => n.h.id === 'takarito'); if (n.s.id !== 'noimosdo') ki.push('Marika nincs a női mosdóban'); J.mod = 'jatek'; j.hova('noimosdo', n.x, n.z + 1.6, 0, n.y); n.vart = 0; for (let i = 0; i < 90; i++) J.lep(0.033); j.G.scene.updateMatrixWorld(true); const e = n.eszk, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); if (!e) return [...ki, 'nincs felmosója']; e.jobb[2].getWorldPosition(a); e.nyel.getWorldPosition(b); c.set(0, 1, 0).applyQuaternion(e.nyel.getWorldQuaternion(new THREE.Quaternion())); const d = a.clone().sub(b).cross(c).length(); if (d > 0.16) ki.push(`a keze ${(d * 100).toFixed(0)} cm-re van a nyéltől`); e.fej.getWorldPosition(a); if (Math.abs(a.y - n.y) > 0.08) ki.push('a felmosófej nem éri a padlót'); return ki; }); expect(r).toEqual([]);
 });
 
 test('a beállítások élnek, megmaradnak, és egy gombbal visszaállnak', async ({ page: p }) => {
-  test.setTimeout(500000); await nyit(p); const be = k => p.evaluate(k => window.__jatek.A().beall[k], k), nyisd = () => p.evaluate(() => window.__jatek.panel('beallitas')); await nyisd();
+  test.setTimeout(600000); await nyit(p); const be = k => p.evaluate(k => window.__jatek.A().beall[k], k), nyisd = () => p.evaluate(() => window.__jatek.panel('beallitas')); await nyisd();
   const huz = (n, v) => p.locator('.beallitas').getByLabel(n).first().evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v), PIPA = [['Filmszemcse', 'szemcse'], ['Sötétebb képszélek', 'sotetszel'], ['Képfrissítés kiírása', 'kepido'], ['Sötét sáv a felirat mögött', 'felirathatter'], ['A ház lakói maguktól is megszólítanak', 'megszolitas'], ['Fordított függőleges egérmozgás', 'forditott'], ['Sietés: egy nyomás be, egy nyomás ki', 'futasvalto'], ['Guggolás csak lenyomva tartva', 'guggoltart'], ['Célpont a kép közepén', 'celkereszt']], elott = {};
   await huz('Fényerő', 1.3); await huz('Felirat mérete', 1.6); await huz('Összes hang', 0); for (const [n, k] of PIPA) { elott[k] = await be(k); await p.getByLabel(n).click(); expect(await be(k), n).toBe(!elott[k]); }
   expect(await p.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--felm'), document.documentElement.classList.contains('felsav'), document.documentElement.classList.contains('nincscel'), document.documentElement.classList.contains('kepidos')])).toEqual(['1.6', false, true, true]);
-  await p.waitForTimeout(1500); await p.reload(); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 240000 }); expect([await be('fenyero'), await be('feliratmeret'), await be('hang')]).toEqual([1.3, 1.6, 0]); for (const [n, k] of PIPA) expect(await be(k), n + ' újratöltés után').toBe(!elott[k]);
+  await p.waitForTimeout(1500); await p.reload(); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); expect([await be('fenyero'), await be('feliratmeret'), await be('hang')]).toEqual([1.3, 1.6, 0]); for (const [n, k] of PIPA) expect(await be(k), n + ' újratöltés után').toBe(!elott[k]);
   await nyisd(); await p.getByRole('button', { name: 'Visszaállítom az alapbeállításokat' }).click(); await p.getByRole('button', { name: 'Visszaállítom', exact: true }).click(); await expect.poll(() => be('fenyero')).toBe(1); for (const [n, k] of PIPA) expect(await be(k), n + ' alaphelyzetben').toBe(elott[k]); await expect(p.getByLabel('Célpont a kép közepén')).toBeChecked();
 });

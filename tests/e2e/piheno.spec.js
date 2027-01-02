@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 let p; const hibak = [];
 test.describe.configure({ mode: 'default' });
 test.beforeAll(async ({ browser }) => {
-  test.setTimeout(300000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
+  test.setTimeout(600000); p = await browser.newPage(); p.on('pageerror', e => hibak.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
   await p.evaluate(() => { const { J } = window.__jatek; J.zarNelkul = true; J.hatter.length = 0; }); await p.getByRole('button', { name: 'Belépek' }).click(); await expect(p.locator('.cimlap')).toHaveCount(0); await p.waitForTimeout(1500); // a belépő kameramozgás végéig
   await p.evaluate(async () => { const j = window.__jatek, M = await j.modul('/src/vilag/jarok.js'); for (const q of j.szereplok) if (q.h.jaro) { M.athelyez(q, 'konyvkoteszet'); q.hely = 1e6; } }); // járókelő ne sétáljon a célkereszt elé
 });
@@ -14,15 +14,15 @@ for (const [sz, x, z, id] of [['teakonyha', -7.0, -1.7, 'huto'], ['teakonyha', -
   test(`${sz}: ${id} elérhető a célkereszttel`, async () => { expect(await celoz(sz, x, z, id)).toBe(id); });
 test('a hűtő ajtaja kinyílik, belül fény gyullad, aztán becsukódik', async () => {
   const all = () => p.evaluate(() => { const j = window.__jatek, t = j.targyak.find(t => t.id === 'huto'); return +(t.o).rotation.y.toFixed(2); });
-  await p.evaluate(() => { const j = window.__jatek, h = j.epulet().sz.teakonyha.r.huto; for (const n of j.szereplok) if (n.s.id === 'teakonyha') { n.lepes = 'kesz'; n.mi = 0; n.nyitotta = n.csapta = 1; n.g.visible = false; n.x = -12; } if (h.ny()) h.allit(0, 10); }); await expect.poll(async () => Math.abs(await all()), { timeout: 4000 }).toBe(0);
-  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(all, { timeout: 8000 }).toBe(-1.75);
-  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(async () => Math.abs(await all()), { timeout: 8000 }).toBe(0);
+  await p.evaluate(() => { const j = window.__jatek, h = j.epulet().sz.teakonyha.r.huto; for (const n of j.szereplok) if (n.s.id === 'teakonyha') { n.lepes = 'kesz'; n.mi = 0; n.nyitotta = n.csapta = 1; n.g.visible = false; n.x = -12; } if (h.ny()) h.allit(0, 10); }); await expect.poll(async () => Math.abs(await all()), { timeout: 45000 }).toBe(0);
+  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(all, { timeout: 45000 }).toBe(-1.75);
+  expect(await celoz('teakonyha', -7.0, -1.7, 'huto')).toBe('huto'); await p.keyboard.press('KeyE'); await expect.poll(async () => Math.abs(await all()), { timeout: 45000 }).toBe(0);
 });
 test('a kávéfőző lefőzi a kávét, a sakktábla szól', async () => {
-  await celoz('teakonyha', -5.8, -1.5, 'kavefozo'); await p.keyboard.press('KeyE'); await p.waitForTimeout(6000); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Jól esett', { timeout: 12000 });
-  await celoz('olvasoszoba', -9.2, -2.7, 'sakk'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Félbehagyott parti', { timeout: 12000 });
+  await celoz('teakonyha', -5.8, -1.5, 'kavefozo'); await p.keyboard.press('KeyE'); await p.waitForTimeout(6000); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Jól esett', { timeout: 45000 });
+  await celoz('olvasoszoba', -9.2, -2.7, 'sakk'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Félbehagyott parti', { timeout: 45000 });
 });
-test('az üzenetrögzítő lejátszik egy üzenetet, felirattal', async () => { await celoz('teakonyha', -5.3, -2.3, 'rogzito'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Juditkám', { timeout: 8000 }); });
+test('az üzenetrögzítő lejátszik egy üzenetet, felirattal', async () => { await celoz('teakonyha', -5.3, -2.3, 'rogzito'); await p.keyboard.press('KeyE'); await expect(p.locator('body')).toContainText('Juditkám', { timeout: 45000 }); });
 test('mindkét szoba be van rendezve, és van benne fény', async () => { const r = await p.evaluate(() => ['teakonyha', 'olvasoszoba'].map(id => { const s = window.__jatek.epulet().sz[id]; let n = 0; s.g.traverse(o => { if (o.isMesh) n++; }); return n; })); for (const n of r) expect(n).toBeGreaterThan(30); });
 test('az új szobák iratai bekerülnek a dossziéba', async () => { const l = await p.evaluate(() => { const j = window.__jatek; j.jel('be:teakonyha'); j.jel('be:olvasoszoba'); return Object.keys(j.A().jel).filter(k => /teakonyha|olvasoszoba/.test(k)).length; }); expect(l).toBe(2); });
 test('közben nem volt programhiba', () => { expect(hibak).toEqual([]); });

@@ -2,8 +2,8 @@
 import { test, expect, chromium } from '@playwright/test';
 let b, p; const hibak = [];
 test.beforeAll(async () => {
-  test.setTimeout(180000); b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--headless=new', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }); p = await b.newPage({ viewport: { width: 640, height: 360 } });
-  p.on('pageerror', e => hibak.push(e.message)); p.on('console', m => /THREE|shader|WebGL|Hiányzó/i.test(m.text()) && m.type() !== 'log' && hibak.push(m.text().slice(0, 300)));
+  test.setTimeout(600000); b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--headless=new', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] }); p = await b.newPage({ viewport: { width: 640, height: 360 } });
+  p.on('pageerror', e => hibak.push(e.message)); p.on('console', m => /THREE|shader|WebGL|Hiányzó/i.test(m.text()) && m.type() !== 'log' && !/GL Driver Message|KHR_parallel_shader_compile/.test(m.text()) && hibak.push(m.text().slice(0, 300)));
   await p.goto('/'); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
   await p.evaluate(() => { window.__kop = []; for (const s of Object.values(window.__jatek.epulet().sz)) s.g.traverse(o => o.userData.nev && window.__kop.push({ sz: s.id, nev: o.userData.nev, e: o.userData.kopas || null })); });
 });

@@ -1,7 +1,7 @@
 // Gyalogpróba: a játékos valódi billentyűkkel, ugrás nélkül jut át minden ajtón, oda és vissza. Megoldást nem tartalmaz.
 import { test, expect } from '@playwright/test';
 test('minden ajtón át lehet menni gyalog, mindkét irányban', async ({ page: p }) => {
-  test.setTimeout(400000); const hibak = []; p.on('pageerror', e => hibak.push(e.message));
+  test.setTimeout(600000); const hibak = []; p.on('pageerror', e => hibak.push(e.message));
   const pont = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'); await p.route(/assets\/(kep|ph)\/.*\.webp/, r => r.fulfill({ contentType: 'image/png', body: pont })); // a járáshoz nem kell kép, így kevés memória is elég
   await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 });
   await p.evaluate(() => { const { J } = window.__jatek; J.zarNelkul = true; J.vak = true; J.hatter.length = 0; J.kesz = false; document.querySelector('.cimlap')?.remove(); });

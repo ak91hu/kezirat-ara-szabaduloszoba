@@ -24,13 +24,16 @@ function mosakszik(n, dt, p, kozel, fele) {
 }
 // Indul, ha nyílik az ajtó: megvárja, míg a játékos belép, de legfeljebb egy másodpercig.
 function indul(n, dt) { if (n.lepes === 'var') { if (ajtaja(n.s.id).nyit > 0.3 || J.sz === n.s) lep(n, 'keszul'); return true; } if (n.lepes === 'keszul') { const k = UTAK[n.h.id].kesik || 0; if (n.mi > (J.sz === n.s ? 0.3 : 1) + k) lep(n, 'huz'); return true; } return false; }
+// Akinek a karja innen nem ér el a láncig, jobban odahajol.
+const v1 = new V(), v2 = new V(), v3 = new V();
+function nyujt(n, cel) { const [a, b, k] = karok(n)[1]; for (let i = 0; i < 6; i++) { a.getWorldPosition(v1); b.getWorldPosition(v2); k.getWorldPosition(v3); if (v1.distanceTo(cel) < (v1.distanceTo(v2) + v2.distanceTo(v3)) * 0.97) return; dol(n, 0.06 * n.huzW); } }
 const JEL = {
   ...TOBBI,
   futty: [(n, dt, p, kozel) => ({ ir: n.beszel || kozel ? Math.atan2(p.x - n.x, p.z - n.z) : n.h.ir, jar: 0 })],
   oblit: [(n, dt, p, kozel) => {
     const fele = Math.atan2(p.x - n.x, p.z - n.z), f = fulke(n); if (indul(n, dt)) return { ir: n.h.ir, jar: 0 };
     if (n.lepes === 'huz') { if (huz(n, f.lanc, () => zaj('oblit', hely(f.lanc), 1.5))) lep(n, 'ki'); return { ir: n.h.ir, jar: 0 }; } if (n.beszel) return { ir: fele, jar: 0 }; return mosakszik(n, dt, p, kozel, fele);
-  }, (n, kar) => { if (n.huzW) { const l = fulke(n).lanc; dol(n, 0.2 * n.huzW); l.getWorldPosition(c); c.y -= l.userData.h - 0.05; kar(karok(n)[1], c, n.huzW); } else mos(n, kar); }],
+  }, (n, kar) => { if (n.huzW) { const l = fulke(n).lanc; dol(n, 0.2 * n.huzW); l.getWorldPosition(c); c.y -= l.userData.h - 0.05; nyujt(n, c); kar(karok(n)[1], c, n.huzW); } else mos(n, kar); }],
   // Háttal áll a piszoárnak; befejezi, rendbe teszi a ruháját, öblít, és csak utána fordul meg.
   piszoar: [(n, dt, p, kozel) => {
     const fele = Math.atan2(p.x - n.x, p.z - n.z); n.fogW = ['var', 'keszul', 'zar'].includes(n.lepes) ? 1 : 0; if (n.lepes === 'var') { if (ajtaja(n.s.id).nyit > 0.3 || J.sz === n.s) lep(n, 'zar'); return { ir: n.h.ir, jar: 0 }; }
@@ -43,7 +46,12 @@ export function jelenet(n, dt, p, kozel) { n.lepes ||= 'var'; n.mi = (n.mi || 0)
 // A kéz a lánc fogantyúján, a csap alatt vagy egy kellékén. kar: a szereplők közös karmozgatója.
 const c = new V();
 function mos(n, kar) { const w = n.mosW; if (!(w > 0)) return; dol(n, 0.24 * w); karok(n).forEach((k, i) => kar(k, n.g.localToWorld(c.set((i ? -1 : 1) * (0.035 + 0.012 * Math.sin(n.ido * 7)), 0.95 + 0.012 * Math.cos(n.ido * 7 + i * 2), 0.4)), w)); }
-export function jelenetKez(n, kar) { n.g.updateMatrixWorld(true); JEL[n.h.jelenet][1]?.(n, kar); }
+// A kéz célja és súlya csak folyamatosan változhat: jelenetváltáskor, beszéd közben sem ugrik.
+export function jelenetKez(n, kar) {
+  n.g.updateMatrixWorld(true); const kez = n.kezut ||= [0, 1].map(() => ({ cel: new V(), w: 0, uj: new V(), uw: 0 })), dt = Math.min(0.1, Math.max(0, n.ido - (n.kezIdo ?? n.ido))); n.kezIdo = n.ido; for (const k of kez) k.uw = 0;
+  JEL[n.h.jelenet][1]?.(n, (k, cel, w) => { const q = kez[karok(n).indexOf(k)]; q.uw = w; n.g.worldToLocal(q.uj.copy(cel)); });
+  kez.forEach((q, i) => { if (q.uw > 0) { if (q.w < 0.02) q.cel.copy(q.uj); else { const d = q.cel.distanceTo(q.uj); q.cel.lerp(q.uj, d > 1e-4 ? Math.min(1, dt * 2.4 / d) : 1); } } q.w += Math.min(dt * 5, Math.max(-dt * 5, q.uw - q.w)); if (q.w > 0.005) kar(karok(n)[i], n.g.localToWorld(v1.copy(q.cel)), q.w); });
+}
 // Füttyszó: a mosdóból, és tompábban a ruhatárból is hallani. Beszéd közben elhallgat.
 let szol = null, var_ = 1.5;
 export function mosdoLep(szereplok, dt) {
