@@ -1,0 +1,26 @@
+// Arcok és szobák fénye, képpontból mérve. Külön fájl, mert videokártya nélkül ez a leglassabb rész. Megoldást nem tartalmaz.
+import { test, expect } from '@playwright/test';
+// vak: a ház nem rajzolódik, ahol a teszt nem néz képpontot
+const nyit = async (p, vak) => { const napl = []; p.on('pageerror', e => napl.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); await p.evaluate(async vak => { const { J } = window.__jatek; J.vak = vak; J.zarNelkul = true; J.hatter.length = 0; await J.haziakMind(); document.querySelector('.cimlap')?.remove(); document.body.classList.remove('cimen'); J.mod = 'jatek'; }, !!vak); return napl; };
+
+
+test('minden arc minden oldalról világos marad', async ({ page: p }) => {
+  test.setTimeout(1500000); await p.setViewportSize({ width: 480, height: 270 }); await nyit(p);
+  const r = await p.evaluate(async () => {
+    j = window.__jatek, { J, G, THREE } = j, ki = [], v = new THREE.Vector3(), c = document.createElement('canvas'), W = c.width = 240, H = c.height = 135, q = c.getContext('2d', { willReadFrequently: true }); window.__rogzitett = 1; J.kesz = false; let t = 1;
+    for (const n of j.szereplok) for (let k = -2, alap = n.h.ir ?? n.ir; k <= 2; k++) { if (n.h.id === 'rita' && k === -2) continue; /* innen az arcát teljesen eltakarja a sötét haja */ J.mod = 'jatek'; const a = alap + k * Math.PI / 4, x = n.x + Math.sin(a) * 0.9, z = n.z + Math.cos(a) * 0.9; if (x < n.s.x0 + 0.15 || x > n.s.x1 - 0.15 || z < n.s.z0 + 0.15 || z > n.s.z1 - 0.15 || n.s.utk.some(u => !u.ki && x > u.x0 && x < u.x1 && z > u.z0 && z < u.z1 && u.y1 > n.y + 1.5)) continue; j.hova(n.s.id, x, z, a, n.y); J.vak = true; for (let i = 0; i < 3; i++) J.lep(0.016); J.vak = false; n.ir = alap; n.csontok[2][0].getWorldPosition(v); v.y += 0.07; G.kamera.position.set(x, v.y, z); G.kamera.lookAt(v); G.kamera.updateMatrixWorld(true); G.lampak(J.lathato, G.kamera.position); for (let i = 0; i < 3; i++) { G.rajzol(t += 0.6); await new Promise(r => setTimeout(r, 40)); } G.rajzol(t += 0.05); q.drawImage(G.R.domElement, 0, 0, W, H); const d = q.getImageData(W * 0.42, H * 0.36, W * 0.16, H * 0.3).data; let o = 0; for (let i = 0; i < d.length; i += 4) o += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; o /= d.length / 4; if (o < 38) ki.push(`${n.h.id} ${k * 45}°: ${o.toFixed(0)}`); }
+    return ki;
+  }); expect(r).toEqual([]);
+});
+
+test('minden szoba valószerűen megvilágított: se koromsötét, se kiégett, és lépésre nem ugrik', async ({ page: p }) => {
+  test.setTimeout(1500000); await p.setViewportSize({ width: 480, height: 270 }); await nyit(p);
+  const r = await p.evaluate(async () => {
+    const j = window.__jatek, { J, G } = j, ki = [], c = document.createElement('canvas'), W = c.width = 192, H = c.height = 108, q = c.getContext('2d', { willReadFrequently: true }); window.__rogzitett = 1; J.kesz = false; let t = 1; const varj = ms => new Promise(r => setTimeout(r, ms));
+    const mer = () => { G.rajzol(t += 0.01); q.drawImage(G.R.domElement, 0, 0, W, H); const d = q.getImageData(0, 0, W, H).data; let o = 0, s = 0, f = 0; const fk = []; for (let i = 0; i < d.length; i += 4) { const y = 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; fk.push(y); o += y; if (y < 5) s++; if (y > 249) f++; } const n = d.length / 4; return [o / n, s / n, f / n, fk]; }, kozep = (a, b) => a.map((v, i) => v - b[i]).sort((x, y) => x - y)[a.length >> 1]; // a képpontonkénti változás középértéke: egy kilépő ajtófélfa nem számít, a fény változása igen
+    let kontroll = null;
+    for (const s of Object.values(j.epulet().sz)) { let hely = null; for (let x = s.x0 + 0.6; x < s.x1 - 0.6 && !hely; x += 0.3) for (let z = s.z0 + 0.6; z < s.z1 - 0.6; z += 0.3) if (!s.utk.some(u => x > u.x0 - 0.35 && x < u.x1 + 0.35 && z > u.z0 - 0.35 && z < u.z1 + 0.35 && u.y1 > s.y + 0.2 && u.y0 < s.y + 1.7) && !j.szereplok.some(n => n.s === s && Math.hypot(n.x - x, n.z - z) < 1.2)) { hely = [x, z]; break; } if (!hely) continue; const kx = (s.x0 + s.x1) / 2, kz = (s.z0 + s.z1) / 2, yaw = Math.atan2(hely[0] - kx, hely[1] - kz); let elozo = null;
+      for (let i = 0; i < 6; i++) { J.mod = 'jatek'; j.hova(s.id, hely[0] + i * 0.02 * Math.sign(kx - hely[0]), hely[1], yaw, s.y); j.nez(yaw, 0); J.vak = true; J.lep(0.016); J.vak = false; const r = i ? 1 : 14; for (let k = 0; k < r; k++) { G.rajzol(t += i ? 0.02 : 0.2); await varj(i ? 5 : 60); } const m = mer(); if (!i) { if (m[0] < (s.id === 'sotetkamra' ? 8 : 24)) ki.push(`${s.id}: sötét ${m[0].toFixed(0)}`); if (m[0] > 190) ki.push(`${s.id}: túl világos ${m[0].toFixed(0)}`); if (m[1] > (s.id === 'sotetkamra' ? 0.7 : 0.4)) ki.push(`${s.id}: fekete rész ${(m[1] * 100).toFixed(0)}%`); if (m[2] > 0.1) ki.push(`${s.id}: kiégett rész ${(m[2] * 100).toFixed(0)}%`); } else { const v = kozep(m[3], elozo); if (Math.abs(v) > 6) ki.push(`${s.id}: ugrik a fény ${v.toFixed(1)}`); } elozo = m[3]; if (i === 5 && s.id === 'porta') { const e = G.szemFeny.most; G.szemFeny.most = G.szemFeny.cel = e * 1.25; kontroll = kozep(mer()[3], elozo); G.szemFeny.most = G.szemFeny.cel = e; } } }
+    return { ki, kontroll };
+  }); expect(r.ki).toEqual([]); expect(r.kontroll, 'a szándékosan elrontott fényt észre kell venni').toBeGreaterThan(6);
+});
