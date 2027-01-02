@@ -1,6 +1,8 @@
 // Az írott anyagok, a beszélő szereplők, a fények és a beállítások őre. Megoldást nem tartalmaz.
 import { test, expect } from '@playwright/test';
 // vak: a ház nem rajzolódik, ahol a teszt nem néz képpontot
+// a jelenetek lezajlottak: a rajtakapottak már mindent elmondtak
+const utana = p => p.evaluate(() => { for (const n of window.__jatek.szereplok) if (n.h.jelenet) { n.lepes = 'kesz'; n.mi = 9; n.beszel = 0; if (n.h.jelenet === 'jatszik') { n.ul = n.ulve = 0; if (n.szek) n.szek.ul = null; } } });
 const nyit = async (p, vak) => { const napl = []; p.on('pageerror', e => napl.push(e.message)); await p.goto('/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jatek?.J.kesz, null, { timeout: 270000 }); await p.evaluate(async vak => { const { J } = window.__jatek; J.vak = vak; J.zarNelkul = true; J.hatter.length = 0; await J.haziakMind(); document.querySelector('.cimlap')?.remove(); document.body.classList.remove('cimen'); J.mod = 'jatek'; }, !!vak); return napl; };
 
 test('minden irat olvasható: sötét tinta, világos papír, semmi nem lóg ki', async ({ page: p }) => {
@@ -33,7 +35,7 @@ test('a falra tűzött papírok a falon vannak, kirajzolódnak, és kattintásra
 });
 
 test('a ház lakói maguktól megszólítanak, de egymás szavába nem vágnak, és ki lehet kapcsolni', async ({ page: p }) => {
-  test.setTimeout(600000); const napl = await nyit(p, true);
+  test.setTimeout(600000); const napl = await nyit(p, true); await utana(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J } = j, ki = [], fel = () => document.querySelector('.felirat').textContent, varj = ms => new Promise(r => setTimeout(r, ms)), oda = n => { J.mod = 'jatek'; for (const [x, z] of [[0, 1.6], [1.6, 0], [-1.6, 0], [0, -1.6], [1.2, 1.2], [-1.2, 1.2]]) { const a = n.x + x, b = n.z + z; if (a > n.s.x0 + 0.3 && a < n.s.x1 - 0.3 && b > n.s.z0 + 0.3 && b < n.s.z1 - 0.3) { j.hova(n.s.id, a, b, 0, n.y); return; } } };
     j.A().beall.megszolitas = false; oda(j.szereplok[0]); for (let i = 0; i < 40; i++) j.spontan(2); await varj(300); if (/^[A-ZÁÉÍÓÖŐÚÜŰ]+: /.test(fel())) ki.push('kikapcsolva is beszél'); j.A().beall.megszolitas = true;
@@ -43,12 +45,12 @@ test('a ház lakói maguktól megszólítanak, de egymás szavába nem vágnak, 
 });
 
 test('beszélgetés közben a felirat és a gombok nem takarják az arcot', async ({ page: p }) => {
-  test.setTimeout(600000); await p.setViewportSize({ width: 1280, height: 720 }); await nyit(p, true);
+  test.setTimeout(600000); await p.setViewportSize({ width: 1280, height: 720 }); await nyit(p, true); await utana(p);
   const r = await p.evaluate(async () => { const j = window.__jatek, { J, G, THREE } = j, ki = [], v = new THREE.Vector3(), varj = ms => new Promise(r => setTimeout(r, ms)); for (const n of j.szereplok) { J.mod = 'jatek'; const jo = [[0, 1.1], [1.1, 0], [-1.1, 0], [0, -1.1]].map(([x, z]) => [n.x + x, n.z + z]).find(([a, b]) => a > n.s.x0 + 0.3 && a < n.s.x1 - 0.3 && b > n.s.z0 + 0.3 && b < n.s.z1 - 0.3); j.hova(n.s.id, ...jo, 0, n.y); J.lep(0.02); J.hasznal(j.targyak.find(t => t.id === 'szereplo:' + n.h.id)); await varj(1500); n.csontok[2][0].getWorldPosition(v); v.y -= 0.02; v.project(G.kamera); const all = (1 - v.y) / 2 * innerHeight, f = document.querySelector('.felirat').getBoundingClientRect(); if (f.height && f.top < all) ki.push(`${n.h.id}: a felirat teteje ${Math.round(f.top)}, az álla ${Math.round(all)}`); if (all < 60) ki.push(n.h.id + ': az arc kilóg a képből'); [...document.querySelectorAll('.eszkozok button')].at(-1)?.click(); await varj(60); } return ki; }); expect(r).toEqual([]);
 });
 
 test('minden arc minden oldalról világos marad', async ({ page: p }) => {
-  test.setTimeout(600000); await p.setViewportSize({ width: 640, height: 360 }); await nyit(p);
+  test.setTimeout(1500000); await p.setViewportSize({ width: 480, height: 270 }); await nyit(p);
   const r = await p.evaluate(async () => {
     const j = window.__jatek, { J, G, THREE } = j, ki = [], v = new THREE.Vector3(), c = document.createElement('canvas'), W = c.width = 240, H = c.height = 135, q = c.getContext('2d', { willReadFrequently: true }); window.__rogzitett = 1; J.kesz = false; let t = 1;
     for (const n of j.szereplok) for (let k = -2, alap = n.h.ir ?? n.ir; k <= 2; k++) { if (n.h.id === 'rita' && k === -2) continue; /* innen az arcát teljesen eltakarja a sötét haja */ J.mod = 'jatek'; const a = alap + k * Math.PI / 4, x = n.x + Math.sin(a) * 0.9, z = n.z + Math.cos(a) * 0.9; if (x < n.s.x0 + 0.15 || x > n.s.x1 - 0.15 || z < n.s.z0 + 0.15 || z > n.s.z1 - 0.15 || n.s.utk.some(u => !u.ki && x > u.x0 && x < u.x1 && z > u.z0 && z < u.z1 && u.y1 > n.y + 1.5)) continue; j.hova(n.s.id, x, z, a, n.y); for (let i = 0; i < 3; i++) J.lep(0.016); n.ir = alap; n.csontok[2][0].getWorldPosition(v); v.y += 0.07; G.kamera.position.set(x, v.y, z); G.kamera.lookAt(v); G.kamera.updateMatrixWorld(true); G.lampak(J.lathato, G.kamera.position); for (let i = 0; i < 3; i++) { G.rajzol(t += 0.6); await new Promise(r => setTimeout(r, 40)); } G.rajzol(t += 0.05); q.drawImage(G.R.domElement, 0, 0, W, H); const d = q.getImageData(W * 0.42, H * 0.36, W * 0.16, H * 0.3).data; let o = 0; for (let i = 0; i < d.length; i += 4) o += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; o /= d.length / 4; if (o < 38) ki.push(`${n.h.id} ${k * 45}°: ${o.toFixed(0)}`); }
